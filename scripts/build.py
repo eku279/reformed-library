@@ -25,6 +25,26 @@ TITLE_TOPICS = [
 ]
 
 
+def title_rules():
+    """Words in a title that put an item under a topic (taxonomy/title_topics.json)."""
+    rules = [(topic, {s: re.compile(r["uk" if s == "uk" else "en"], re.I) for s in SOURCES}, re.compile(r["not"], re.I) if r.get("not") else None)
+             for topic, r in load(TAX / "title_topics.json").items()]
+    return lambda title, src: [t for t, words, wrong in rules if words[src].search(title) and not (wrong and wrong.search(title))]
+
+
+def same_title(items):
+    """Items that belong in one entry: {position of the first: positions of the others}.
+
+    An English video goes with the podcast episode of the same title, and a video that was
+    uploaded twice goes with its newer copy. Shorts stay on their own.
+    """
+    groups = defaultdict(list)
+    for n, it in enumerate(items):        # videos come before episodes, newest first
+        if not it.get("short"):
+            groups["uk" if it["src"] == "uk" else "en", re.sub(r"\W+", "", it["t"].lower())].append(n)
+    return {g[0]: g[1:] for g in groups.values() if len(g) > 1}
+
+
 def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -89,8 +109,9 @@ def main():
             if name in pl_series:
                 s.add(pl_series[name])
 
-    out, rows = [], []
-    for it in items:
+    out, rows, by_title, together = [], [], title_rules(), same_title(items)
+    chosen = []
+    for n, it in enumerate(items):
         b, a, t, s = (set(x) for x in tags.get(it.get("yt") or it["id"], (set(),) * 4))
         refs = find_refs(it["t"]) or (find_refs(it["en"]) if it.get("en") else [])
         refs += [[n, 0, 0, 0] for n in sorted(b) if n not in {r[0] for r in refs}]
@@ -98,6 +119,7 @@ def main():
         for topic, rx in TITLE_TOPICS:
             if rx.search(it["t"]):
                 t.add(t_index[topic])
+        t.update(t_index[topic] for topic in by_title(it["t"], it["src"]))
         row = {"i": it["id"], "s": SOURCES.index(it["src"]), "t": it["t"].strip(), "d": it.get("date", ""), "n": it.get("sec", 0)}
         for key, val in (("r", refs), ("a", sorted(a)), ("c", sorted(t)), ("b", sorted(s))):
             if val:
@@ -106,11 +128,14 @@ def main():
             row["k"] = 1
         if it.get("yt"):
             row["y"] = it["yt"]
+        if n in together:
+            row["w"] = together[n]
         if it.get("url"):
             row["u"] = it["url"]
         if it.get("en") and it["en"] != it["t"] and not re.search("[а-яіїєґ]{3}", it["en"], re.I):
             row["x"] = it["en"].rstrip(".")
         out.append(row)
+        chosen.append(t)
         rows.append([
             {"en": "English video", "uk": "Ukrainian video", "pod": "Podcast (English)"}[it["src"]], row["t"], row["d"],
             round(row["n"] / 60, 1) if row["n"] else "",
@@ -118,6 +143,14 @@ def main():
             "; ".join(authors[x]["en"] for x in sorted(a)), "; ".join(topics[x]["en"] for x in sorted(t)),
             "; ".join(series[x]["en"] for x in sorted(s)), link(it), f"https://www.youtube.com/watch?v={it['yt']}" if it.get("yt") else "",
         ])
+
+    # The same talk belongs to the same topics, as a video and as a podcast.
+    for first, others in together.items():
+        shared = set().union(*(chosen[n] for n in (first, *others))) - {t_index["start"]}
+        for n in (first, *others):
+            if chosen[n] | shared:
+                out[n]["c"] = sorted(chosen[n] | shared)
+                rows[n][6] = "; ".join(topics[x]["en"] for x in out[n]["c"])
 
     SITE.mkdir(exist_ok=True)
     lib = {
