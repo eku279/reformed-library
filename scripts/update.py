@@ -26,6 +26,12 @@ CHANNELS = {
     "uk": ("UCKXaV8ULzpeEzRIT9ZKHymg", "uk"),
     "pod": ("UCRIqUD2NaixTu1o5Fbhdorg", "en"),   # Reformed Thinking on YouTube: same episodes as the podcast
 }
+# Unlisted videos don't show on a channel page, so each channel keeps them in one playlist
+# (itself unlisted) that this script reads as well.
+LIBRARY_PLAYLISTS = {
+    "en": "PLV21O3dDx4eU",
+    "uk": "PLQpc9tY9FVcQ",
+}
 PODCAST_FEED = "https://anchor.fm/s/e2555be4/podcast/rss"
 HIDDEN_PLAYLISTS = {"To Be Watched"}
 ITUNES = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
@@ -34,7 +40,7 @@ problems = []
 
 # Days a source may stay unread before the run is marked as failed, so that GitHub emails the owner.
 # One bad day is normal; the playlists are only read on Sundays.
-PATIENCE = {"videos": 3, "playlists": 15, "feed": 3}
+PATIENCE = {"videos": 3, "library": 3, "playlists": 15, "feed": 3}
 
 
 def attempt(name, fn, *args):
@@ -87,29 +93,38 @@ def listing(url, lang="en", limit=None):
         return [e for e in ydl.extract_info(url, download=False)["entries"] if e and e.get("id")]
 
 
+def playlist_items(playlist, lang, limit=None, short=False):
+    """The videos of one playlist: title in the channel's language, length and rough date."""
+    url = f"https://www.youtube.com/playlist?list={playlist}"
+    entries = listing(url, "en", limit)
+    titles = {e["id"]: e["title"] for e in listing(url, lang, limit)} if lang != "en" else {}
+    out = {}
+    for e in entries:
+        stamp = e.get("timestamp")
+        row = {"t": clean(titles.get(e["id"]) or e["title"]), "sec": int(e.get("duration") or 0), "short": short}
+        if stamp:
+            row["approx"] = rough_date(datetime.fromtimestamp(stamp, timezone.utc).date())
+        if titles and clean(e["title"]) != row["t"]:
+            row["en"] = clean(e["title"]).rstrip(".")
+        if row["t"] and row["t"] not in ("[Private video]", "[Deleted video]"):
+            out[e["id"]] = row
+    return out
+
+
 def channel_items(src, limit):
     """Every public video (or the newest `limit`), with Shorts marked."""
     channel, lang = CHANNELS[src]
-    out = {}
-    for tab, short in (("UULF", False), ("UUSH", True)):
-        url = f"https://www.youtube.com/playlist?list={tab}{channel[2:]}"
-        try:
-            entries = listing(url, "en", limit)
-        except Exception:
-            if short:        # a channel without Shorts has no Shorts list
-                continue
-            raise
-        titles = {e["id"]: e["title"] for e in listing(url, lang, limit)} if lang != "en" else {}
-        for e in entries:
-            stamp = e.get("timestamp")
-            row = {"t": clean(titles.get(e["id"]) or e["title"]), "sec": int(e.get("duration") or 0), "short": short}
-            if stamp:
-                row["approx"] = rough_date(datetime.fromtimestamp(stamp, timezone.utc).date())
-            if titles and clean(e["title"]) != row["t"]:
-                row["en"] = clean(e["title"]).rstrip(".")
-            if row["t"] and row["t"] not in ("[Private video]", "[Deleted video]"):
-                out[e["id"]] = row
+    out = playlist_items(f"UULF{channel[2:]}", lang, limit)
+    try:
+        out |= playlist_items(f"UUSH{channel[2:]}", lang, limit, short=True)
+    except Exception:        # a channel without Shorts has no Shorts list
+        pass
     return out
+
+
+def library_items(src):
+    """The unlisted videos. New ones are added at the end, so the whole playlist is read each time."""
+    return playlist_items(LIBRARY_PLAYLISTS[src], CHANNELS[src][1])
 
 
 def rough_date(d):
@@ -247,7 +262,7 @@ def main():
     status_file = DATA / "status.json"
     status = json.loads(status_file.read_text(encoding="utf-8")) if status_file.exists() else {}
     today = date.today()
-    for name in [f"{src} {what}" for src in CHANNELS for what in ("videos", "playlists")] + ["podcast feed"]:
+    for name in [f"{src} {what}" for src in CHANNELS for what in ("videos", "playlists")] + [f"{src} library" for src in LIBRARY_PLAYLISTS] + ["podcast feed"]:
         status.setdefault(name, today.isoformat())
     before = len(items)
     worked, pod_videos = 0, {}
@@ -263,7 +278,11 @@ def main():
         if src == "pod":
             pod_videos = found
         else:
-            merge_youtube(items, src, found, complete=full)
+            hidden = attempt(f"{src} library playlist", library_items, src)
+            if hidden is not None:
+                status[f"{src} library"] = today.isoformat()
+            # Without the unlisted videos the list isn't complete, and nothing may be removed.
+            merge_youtube(items, src, (hidden or {}) | found, complete=full and hidden is not None)
         if full:
             new = attempt(f"{src} playlists", channel_playlists, src)
             old = {k: v for k, v in playlists.items() if v["ch"] == src}
