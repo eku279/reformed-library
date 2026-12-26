@@ -12,7 +12,7 @@ A free, searchable index of everything on three channels:
 
 You can search by Bible passage (`John 3:16` or `Івана 3:16`), word, author or topic, or pick a Bible book from the shelf. The page works in English and Ukrainian, and it needs no account.
 
-The videos and episodes are made with AI tools from Scripture, commentaries and Reformed authors. Use them with an open Bible and alongside your church.
+The videos and episodes are made with AI tools from Scripture, commentaries and Christian books. Use them with an open Bible and alongside your church.
 
 ## Українською
 
