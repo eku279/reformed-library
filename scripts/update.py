@@ -3,8 +3,8 @@
     python scripts/update.py           # daily: newest items only
     python scripts/update.py --full    # weekly: every video, episode and playlist
 
-No account or API key is needed. It reads the public YouTube feeds, the public podcast
-feed, and (through yt-dlp) the public channel pages.
+No account or API key is needed. It reads the public channel pages (through yt-dlp) and
+the public podcast feed.
 """
 import argparse
 import json
@@ -14,7 +14,7 @@ import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
 from refs import ROOT
@@ -27,7 +27,6 @@ CHANNELS = {
 }
 PODCAST_FEED = "https://anchor.fm/s/e2555be4/podcast/rss"
 HIDDEN_PLAYLISTS = {"To Be Watched"}
-NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
 ITUNES = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
 
 problems = []
@@ -55,6 +54,10 @@ def key(title):
     return re.sub(r"\W+", "", title.lower())
 
 
+def clean(title):
+    return re.sub(r"[\u200b-\u200d\ufeff]", "", title or "").strip()
+
+
 def seconds(text):
     total = 0
     for part in (text or "0").split(":"):
@@ -63,18 +66,6 @@ def seconds(text):
 
 
 # ---------- sources ----------
-def youtube_feed(channel):
-    root = ET.fromstring(get(f"https://www.youtube.com/feeds/videos.xml?channel_id={channel}"))
-    out = {}
-    for e in root.findall("a:entry", NS):
-        link = e.find("a:link", NS).get("href")
-        out[e.find("yt:videoId", NS).text] = {
-            "t": e.find("a:title", NS).text.strip(), "date": e.find("a:published", NS).text[:10], "short": "/shorts/" in link}
-    if not out:
-        raise ValueError("empty feed")
-    return out
-
-
 def listing(url, lang="en", limit=None):
     import yt_dlp
 
@@ -101,11 +92,11 @@ def channel_items(src, limit):
         titles = {e["id"]: e["title"] for e in listing(url, lang, limit)} if lang != "en" else {}
         for e in entries:
             stamp = e.get("timestamp")
-            row = {"t": (titles.get(e["id"]) or e["title"] or "").strip(), "sec": int(e.get("duration") or 0), "short": short}
+            row = {"t": clean(titles.get(e["id"]) or e["title"]), "sec": int(e.get("duration") or 0), "short": short}
             if stamp:
                 row["approx"] = rough_date(datetime.fromtimestamp(stamp, timezone.utc).date())
-            if titles and e["title"] and e["title"] != row["t"]:
-                row["en"] = e["title"].strip()
+            if titles and clean(e["title"]) != row["t"]:
+                row["en"] = clean(e["title"]).rstrip(".")
             if row["t"] and row["t"] not in ("[Private video]", "[Deleted video]"):
                 out[e["id"]] = row
     return out
@@ -120,7 +111,7 @@ def rough_date(d):
 def podcast():
     out = []
     for item in ET.fromstring(get(PODCAST_FEED)).iter("item"):
-        out.append({"guid": item.findtext("guid", "").strip(), "t": (item.findtext("title") or "").strip(),
+        out.append({"guid": item.findtext("guid", "").strip(), "t": clean(item.findtext("title")),
                     "date": parsedate_to_datetime(item.findtext("pubDate")).date().isoformat(),
                     "sec": seconds(item.findtext(f"{ITUNES}duration")), "url": (item.findtext("link") or "").strip()})
     if not out:
@@ -146,13 +137,11 @@ def merge_youtube(items, src, found, complete):
     for vid, new in found.items():
         it = known.get(vid)
         if it is None:
-            it = {"id": vid, "src": src, "t": new["t"], "date": new.get("date") or new.get("approx", ""), "sec": new.get("sec", 0)}
+            it = {"id": vid, "src": src, "t": new["t"], "date": new.get("approx", ""), "sec": new.get("sec", 0)}
             items.append(it)
             print(f"+ {src}: {new['t']}")
         it["t"] = new["t"]
-        if new.get("date"):                       # exact date from the feed
-            it["date"] = new["date"]
-        elif not it.get("date"):
+        if not it.get("date"):
             it["date"] = new.get("approx", "")
         if new.get("sec"):
             it["sec"] = new["sec"]
@@ -185,14 +174,20 @@ def merge_podcast(items, episodes):
         if it is None:
             it = {"id": ep["guid"], "src": "pod", "t": ep["t"], "date": ep["date"], "sec": ep["sec"], "url": ep["url"], "guid": ep["guid"]}
             items.append(it)
-            print(f"+ podcast: {ep['t']}")
-        it["t"], it["sec"] = ep["t"], ep["sec"] or it["sec"]
+            print(f"+ podcast: {ep['t']} {ep['url']}")
+        it["t"] = ep["t"]
+        if abs(ep["sec"] - it["sec"]) > 5 and ep["sec"]:      # the two sources round differently
+            it["sec"] = ep["sec"]
         seen.add(id(it))
+    # The feed can run a day or two behind Spotify, so an episode newer than the feed is not "gone".
+    newest = max(ep["date"] for ep in episodes)
+    limit = (date.fromisoformat(newest) - timedelta(days=3)).isoformat()
     if len(episodes) >= 0.97 * len(known):
+        gone = {id(i) for i in known if id(i) not in seen and i["date"] < limit}
         for i in known:
-            if id(i) not in seen:
+            if id(i) in gone:
                 print(f"- podcast: {i['t']}")
-        items[:] = [i for i in items if i["src"] != "pod" or id(i) in seen]
+        items[:] = [i for i in items if id(i) not in gone]
 
 
 def pair_podcast_videos(items, videos):
@@ -224,21 +219,18 @@ def main():
     items = json.loads((DATA / "items.json").read_text(encoding="utf-8"))
     playlists = json.loads((DATA / "playlists.json").read_text(encoding="utf-8"))
     before = len(items)
-    worked = 0
+    worked, pod_videos = 0, {}
 
-    for src, (channel, _) in CHANNELS.items():
-        feed = attempt(f"{src} feed", youtube_feed, channel)
-        pages = attempt(f"{src} channel page", channel_items, src, None if full else 60)
-        found = dict(pages or {})
-        for vid, f in (feed or {}).items():
-            # The feed always has the original title; the channel page may show a translated one.
-            found[vid] = {**found.get(vid, {}), **f}
-        worked += bool(found)
+    for src in CHANNELS:
+        found = attempt(f"{src} channel page", channel_items, src, None if full else 60)
+        if not found:
+            continue
+        worked += 1
         if src == "pod":
-            pair_podcast_videos(items, found)
-        elif found:
-            merge_youtube(items, src, found, complete=full and bool(pages))
-        if full and pages:
+            pod_videos = found
+        else:
+            merge_youtube(items, src, found, complete=full)
+        if full:
             new = attempt(f"{src} playlists", channel_playlists, src)
             old = {k: v for k, v in playlists.items() if v["ch"] == src}
             if new and len(new) >= 0.9 * len(old):
@@ -248,6 +240,7 @@ def main():
     if episodes:
         worked += 1
         merge_podcast(items, episodes)
+    pair_podcast_videos(items, pod_videos)
 
     for p in problems:
         print("::warning::" + p)
