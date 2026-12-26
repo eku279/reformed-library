@@ -34,7 +34,7 @@ The whole list is one file you can open in a spreadsheet: [library.csv](https://
 
 ## How it works
 
-- `scripts/update.py` finds new, renamed and removed videos and episodes. GitHub runs it every morning and evening, and on Sundays it rereads every playlist too. It uses only public pages and the podcast feed, with no keys or passwords. `data/status.json` shows the last day each source could be read; if one stays silent for days, the run fails so that somebody looks.
+- `scripts/update.py` finds new, renamed and removed videos and episodes. GitHub runs it every morning and evening, and on Sundays it rereads every playlist too. Unlisted videos come from one playlist per channel (`LIBRARY_PLAYLISTS` in the script). It uses only public pages and the podcast feed, with no keys or passwords. `data/status.json` shows the last day each source could be read; if one stays silent for days, the run fails so that somebody looks.
 - `scripts/refs.py` finds the Bible references in English and Ukrainian titles.
 - `scripts/build.py` and `scripts/pages.py` turn `data/` into the website in `site/`.
 - `taxonomy/` holds the lists of Bible books, authors, topics and book series, and says which YouTube playlist belongs to which topic.
