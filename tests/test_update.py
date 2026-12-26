@@ -57,6 +57,13 @@ class Merge(unittest.TestCase):
         self.assertIn("new", self.ids())
         self.assertNotIn("old", self.ids())
 
+    def test_podcast_copies_on_youtube(self):
+        videos = {"y1": {"t": "Grace", "sec": 2101}, "y2": {"t": "Grace", "sec": 1999}}
+        update.pair_podcast_videos(self.items, videos)
+        self.assertEqual([i.get("yt") for i in self.items], [None, None, "y2", "y1"])
+        update.pair_podcast_videos(self.items, {"y1": videos["y1"], "y9": {"t": "Other", "sec": 1}}, complete=True)
+        self.assertEqual([i.get("yt") for i in self.items], [None, None, None, "y1"])
+
 
 if __name__ == "__main__":
     unittest.main()
