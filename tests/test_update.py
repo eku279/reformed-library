@@ -1,0 +1,54 @@
+import copy
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import update  # noqa: E402
+
+ITEMS = [
+    {"id": "v1", "src": "en", "t": "Grace (John 1:16)", "date": "2026-03", "sec": 500},
+    {"id": "v2", "src": "en", "t": "Old video", "date": "2025", "sec": 400},
+    {"id": "s1", "src": "pod", "t": "Grace", "date": "2026-03-04", "sec": 2000},
+    {"id": "s2", "src": "pod", "t": "Grace", "date": "2026-07-01", "sec": 2100},
+]
+
+
+class Merge(unittest.TestCase):
+    def setUp(self):
+        self.items = copy.deepcopy(ITEMS)
+
+    def ids(self):
+        return [i["id"] for i in self.items]
+
+    def test_new_and_renamed_videos(self):
+        update.merge_youtube(self.items, "en", {"v1": {"t": "Grace upon Grace (John 1:16)", "approx": "2026-02"}, "v3": {"t": "New", "date": "2026-12-26", "sec": 9}}, complete=False)
+        self.assertEqual(self.items[0]["t"], "Grace upon Grace (John 1:16)")
+        self.assertEqual(self.items[0]["date"], "2026-03")
+        self.assertEqual(self.ids(), ["v1", "v2", "s1", "s2", "v3"])
+
+    def test_a_short_listing_never_deletes(self):
+        update.merge_youtube(self.items, "en", {"v1": {"t": "Grace"}}, complete=True)
+        self.assertIn("v2", self.ids())
+
+    def test_removed_video_goes(self):
+        self.items += [{"id": f"x{n}", "src": "en", "t": str(n), "date": "", "sec": 1} for n in range(98)]
+        found = {i["id"]: {"t": i["t"]} for i in self.items if i["src"] == "en" and i["id"] != "v2"}
+        update.merge_youtube(self.items, "en", found, complete=True)
+        self.assertNotIn("v2", self.ids())
+        self.assertIn("s1", self.ids())
+
+    def test_episodes_with_the_same_title_match_by_date(self):
+        feed = [{"guid": "g2", "t": "Grace", "date": "2026-07-01", "sec": 2100, "url": "u2"}, {"guid": "g1", "t": "Grace", "date": "2026-03-05", "sec": 2000, "url": "u1"},
+                {"guid": "g3", "t": "Hope", "date": "2026-12-26", "sec": 1800, "url": "u3"}]
+        update.merge_podcast(self.items, feed)
+        self.assertEqual({i["id"]: i["guid"] for i in self.items if i["src"] == "pod"}, {"s1": "g1", "s2": "g2", "g3": "g3"})
+        count = len(self.items)
+        feed[2]["t"] = "Hope Renamed"
+        update.merge_podcast(self.items, feed)
+        self.assertEqual(len(self.items), count)
+        self.assertEqual(self.items[-1]["t"], "Hope Renamed")
+
+
+if __name__ == "__main__":
+    unittest.main()
