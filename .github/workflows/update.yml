@@ -40,7 +40,7 @@ jobs:
         if: github.event_name != 'push'
         run: |
           pip install --quiet --upgrade yt-dlp
-          python scripts/update.py ${{ (inputs.full || github.event.schedule == '37 5 * * 0') && '--full' || '' }}
+          python -u scripts/update.py ${{ (inputs.full || github.event.schedule == '37 5 * * 0') && '--full' || '' }}
       - run: python scripts/pages.py
       - name: Save the updated lists
         if: github.event_name != 'push'
@@ -56,7 +56,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.event_name != 'workflow_dispatch' || inputs.publish
+    if: github.event.repository.private != true && (github.event_name != 'workflow_dispatch' || inputs.publish)
     runs-on: ubuntu-latest
     environment:
       name: github-pages
