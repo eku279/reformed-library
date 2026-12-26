@@ -5,13 +5,13 @@ const T = {
     name: "Reformed Library", title: "Reformed Library: videos and podcasts by Bible passage, topic and author",
     h1: "Find a video or podcast on any Bible passage or topic",
     searchLabel: "Search", ph: "John 3:16, prayer, Spurgeon", wipe: "Clear the search", sourceLabel: "Where to look",
-    src: ["Videos in English", "Videos in Ukrainian", "Podcast in English"], kind: ["Video", "Video in Ukrainian", "Podcast"], short: "Short video",
+    src: ["Reformed Explainer: videos in English", "Реформований пояснювач: videos in Ukrainian", "Reformed Thinking: podcast in English"], kind: ["Video", "Video in Ukrainian", "Podcast"], short: "Short video",
     tabs: { bible: "Bible books", topic: "Topics", author: "Authors", series: "Christian books" },
     ot: "Old Testament", nt: "New Testament", chapters: name => `Chapters in ${name}`, whole: "All",
     startH: "New to the faith?", start: n => `Start with ${n} videos on the gospel, prayer and the Bible`,
     count: n => `${n.toLocaleString("en")} ${n === 1 ? "result" : "results"}`, newest: "Newest first", all: n => `All ${n.toLocaleString("en")}, newest first`,
     sort: "Order", sorts: { best: "Best match", bible: "Bible order", new: "Newest", old: "Oldest" },
-    more: n => `Show ${n} more`, clear: "Clear all", remove: "Remove", min: n => `${n} min`, onYt: "Also on YouTube",
+    more: n => `Show ${n} more`, clear: "Clear all", remove: "Remove", time: (h, m) => [h && `${h} h`, (m || !h) && `${m} min`].filter(Boolean).join(" "), brief: "under 3 min", onYt: "Also on YouTube",
     none: "Nothing matches all of these. Try fewer words, remove a filter, or tick another source above.",
     load: "Loading the library", fail: "The list didn't load. Check your connection and reload the page.",
     aboutH: "About this library", about1: "This library lists every public video on Reformed Explainer and Реформований пояснювач and every episode of the Reformed Thinking podcast. It checks for new ones every day.",
@@ -22,13 +22,13 @@ const T = {
     name: "Реформатська бібліотека", title: "Реформатська бібліотека: відео й подкасти за уривком Біблії, темою та автором",
     h1: "Знайди відео чи подкаст на будь-який уривок Біблії чи тему",
     searchLabel: "Пошук", ph: "Івана 3:16, молитва, Сперджен", wipe: "Очистити пошук", sourceLabel: "Де шукати",
-    src: ["Відео англійською", "Відео українською", "Подкаст англійською"], kind: ["Відео англійською", "Відео", "Подкаст англійською"], short: "Коротке відео",
+    src: ["Reformed Explainer: відео англійською", "Реформований пояснювач: відео українською", "Reformed Thinking: подкаст англійською"], kind: ["Відео англійською", "Відео", "Подкаст англійською"], short: "Коротке відео",
     tabs: { bible: "Книги Біблії", topic: "Теми", author: "Автори", series: "Християнські книги" },
     ot: "Старий Завіт", nt: "Новий Завіт", chapters: name => `${name}: розділи`, whole: "Усі",
     startH: "Робиш перші кроки у вірі?", start: n => `Почни з ${n} відео про Євангеліє, молитву та Біблію`,
     count: n => `${n.toLocaleString("uk")} ${plural(n, "результат", "результати", "результатів")}`, all: n => `Усі ${n.toLocaleString("uk")}, спочатку нові`,
     sort: "Порядок", sorts: { best: "Найкращий збіг", bible: "Як у Біблії", new: "Спочатку нові", old: "Спочатку старі" },
-    more: n => `Показати ще ${n}`, clear: "Очистити все", remove: "Прибрати", min: n => `${n} хв`, onYt: "Є також на YouTube",
+    more: n => `Показати ще ${n}`, clear: "Очистити все", remove: "Прибрати", time: (h, m) => [h && `${h} год`, (m || !h) && `${m} хв`].filter(Boolean).join(" "), brief: "до 3 хв", onYt: "Є також на YouTube",
     none: "За цими умовами нічого немає. Спробуй менше слів, прибери фільтр або познач ще одне джерело вгорі.",
     load: "Бібліотека завантажується", fail: "Список не завантажився. Перевір з'єднання й онови сторінку.",
     aboutH: "Про бібліотеку", about1: "Тут зібрано всі відкриті відео каналів Reformed Explainer і «Реформований пояснювач» та всі випуски подкасту Reformed Thinking. Нові додаються щодня.",
@@ -40,10 +40,23 @@ function plural(n, one, few, many) {
   const a = n % 10, b = n % 100;
   return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
 }
+const CHANNELS = ["Reformed Explainer", "Реформований пояснювач", "Reformed Thinking"];
+const ICONS = { video: "M3 1.5v13l11-6.5z", podcast: "M8 1a7 7 0 0 0-7 7v4.5A2.5 2.5 0 0 0 3.500 15H5V9H3V8a5 5 0 0 1 10 0v1h-2v6h1.500a2.500 2.500 0 0 0 2.500-2.500V8a7 7 0 0 0-7-7z" };
 const GROUPS = [[5, "law"], [17, "history"], [22, "poetry"], [39, "prophets"], [44, "gospels"], [57, "paul"], [65, "letters"], [66, "revelation"]];
 const cloth = n => GROUPS.find(g => n <= g[0])[1];
 const $ = s => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
+
+function icon(src) {
+  const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
+  s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", ICONS[src === 2 ? "podcast" : "video"]); s.append(p);
+  return s;
+}
+// How long it takes to watch or hear. YouTube doesn't give the length of Shorts, but they are never over 3 minutes.
+function length(it) {
+  const m = Math.max(1, Math.round(it.n / 60));
+  return it.n ? T[lang].time(Math.floor(m / 60), m % 60) : it.k ? T[lang].brief : "";
+}
 
 let L, REF, state, lang, view = 40, hits = [];
 
@@ -161,8 +174,11 @@ function drawItems() {
       if (it.y) p.append(extra.length ? ". " : "", el("a", { href: "https://www.youtube.com/watch?v=" + it.y, target: "_blank", rel: "noopener", textContent: t.onYt }));
       main.append(p);
     }
-    return el("li", {}, el("div", { className: "kind", textContent: it.k ? t.short : t.kind[it.s] }), main,
-      el("div", { className: "when" }, it.n ? el("span", { textContent: t.min(Math.max(1, Math.round(it.n / 60))) }) : null, el("span", { textContent: when(it.d) })));
+    const long = length(it);
+    return el("li", {}, el("div", { className: "meta" },
+      el("span", { className: "kind " + (it.s === 2 ? "podcast" : "video") }, icon(it.s), it.k ? t.short : t.kind[it.s]),
+      long ? el("b", { className: "long", textContent: long }) : null,
+      el("span", { className: "from", textContent: CHANNELS[it.s], lang: it.s === 1 ? "uk" : "en" }), el("span", { className: "when", textContent: when(it.d) })), main);
   }));
   const left = hits.length - view, more = $(".more");
   more.hidden = left <= 0;
@@ -258,7 +274,8 @@ function draw(panel = true, push = false) {
   for (const i of lang === "uk" ? [1, 0, 2] : [0, 2, 1]) {
     const box = el("input", { type: "checkbox", checked: on.includes(i), onchange: e => set({ src: [0, 1, 2].filter(k => (k === i ? e.target.checked : on.includes(k))) }) });
     box.dataset.src = i;
-    fs.append(el("label", {}, box, el("span", {}, t.src[i], " ", el("span", { className: "n", textContent: bySrc[i].toLocaleString(lang) }))));
+    const mark = icon(i); mark.setAttribute("class", i === 2 ? "podcast" : "video");
+    fs.append(el("label", {}, box, mark, el("span", {}, t.src[i], " ", el("span", { className: "n", textContent: bySrc[i].toLocaleString(lang) }))));
   }
   if (had != null) fs.querySelector(`[data-src="${had}"]`)?.focus();
   $("#count").textContent = narrowed() || !hits.length ? t.count(hits.length) : t.all(hits.length);

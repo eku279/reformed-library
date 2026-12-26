@@ -12,6 +12,7 @@
   --link: #0e5a55; --focus: #b7791f; --empty: #d9e1df;
   --law: #7b2f35; --history: #82601d; --poetry: #1d6461; --prophets: #2b4470;
   --gospels: #3d6132; --paul: #65406b; --letters: #4a5a63; --revelation: #9c3b26;
+  --mark-video: #7b2f35; --mark-podcast: #1d6461;
   --serif: Piazzolla, "Iowan Old Style", Georgia, serif;
   --sans: Commissioner, "Segoe UI", system-ui, sans-serif;
 }
@@ -20,7 +21,7 @@
     --page: #16201e; --paper: #1e2a27; --ink: #e8efed; --soft: #a5b5b0; --line: #3a4a46; --board: #5d736c;
     --link: #8fd0c6; --focus: #e2ab4f; --empty: #2a3834;
     --law: #8f3d44; --history: #8a6722; --poetry: #266f6b; --prophets: #3a5a92;
-    --gospels: #4a733d; --paul: #7a4f81; --letters: #5a6c76; --revelation: #a8432d;
+    --gospels: #4a733d; --paul: #7a4f81; --letters: #5a6c76; --revelation: #a8432d; --mark-video: #e39aa0; --mark-podcast: #8fd0c6;
   }
 }
 * { box-sizing: border-box; }
@@ -50,8 +51,11 @@ h1 { font: 700 clamp(31px, 5vw, 52px)/1.08 var(--serif); max-width: 19ch; margin
 
 .sources { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 16px 0 0; padding: 0; border: 0; }
 .sources label { display: flex; align-items: center; gap: 9px; min-height: 40px; cursor: pointer; }
-.sources input { width: 19px; height: 19px; accent-color: var(--link); margin: 0; }
+.sources input { flex: none; width: 19px; height: 19px; accent-color: var(--link); margin: 0; }
 .sources .n { color: var(--soft); }
+.sources svg { width: 16px; height: 16px; }
+.sources svg.video { color: var(--mark-video); }
+.sources svg.podcast { color: var(--mark-podcast); }
 
 .browse { margin-top: 30px; }
 .tabs { display: flex; gap: 26px; overflow-x: auto; scrollbar-width: none; }
@@ -98,13 +102,17 @@ h1 { font: 700 clamp(31px, 5vw, 52px)/1.08 var(--serif); max-width: 19ch; margin
 @media (prefers-color-scheme: dark) { .chosen button { background: #3b4e48; } }
 .chosen .all { background: none; color: var(--link); text-decoration: underline; padding: 5px; }
 .items { list-style: none; margin: 0; padding: 0; }
-.items li { display: grid; grid-template-columns: 118px 1fr auto; gap: 2px 20px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
-.items .kind { font-size: 15px; color: var(--soft); }
+.items li { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.items .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; margin-bottom: 6px; font-size: 15px; line-height: 1.35; }
+.items .kind { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 3px; color: #fff; font-weight: 600; }
+.items .kind.video { background: var(--law); }
+.items .kind.podcast { background: var(--poetry); }
+.items .kind svg, .sources svg { flex: none; width: 13px; height: 13px; fill: currentColor; }
+.items .long { font-weight: 600; font-variant-numeric: tabular-nums; }
 .items a.t { font: 560 19px/1.32 var(--serif); word-spacing: .05em; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
 .items a.t:hover { color: var(--link); text-decoration: underline; }
 .items .who { font-size: 15px; color: var(--soft); }
-.items .when { font-size: 15px; color: var(--soft); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.items .when span { display: block; }
+.items .when { color: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .none { padding: 26px 0; max-width: 60ch; }
 .more { margin-top: 22px; height: 50px; padding: 0 26px; border: 2px solid var(--board); background: none; border-radius: 4px; font-weight: 600; }
 .more:hover { background: var(--board); color: #fff; }
@@ -126,9 +134,6 @@ footer li a { display: inline-block; padding: 6px 0; }
   .spine { width: 34px; height: calc(162px + var(--h) * 100px); }
   .spine b { font-size: 15px; line-height: 34px; }
   .spine i { font-size: 12px; }
-  .items li { grid-template-columns: 1fr auto; }
-  .items .main { grid-column: 1 / -1; order: -1; }
-  .items .when { display: flex; gap: 14px; }
   footer .wrap { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .spine { transition: none; } }
