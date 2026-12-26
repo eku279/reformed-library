@@ -121,7 +121,7 @@ footer li a { display: inline-block; padding: 6px 0; }
   .shelfrow { flex-wrap: wrap; border: 0; gap: 0; }
   .shelfrow .shelf { border-bottom: 7px solid var(--board); flex: 1 0 100%; width: 100%; }
   .start { flex-basis: 100%; padding-top: 18px; }
-  .spine { width: 34px; }
+  .spine { width: 34px; height: calc(162px + var(--h) * 100px); }
   .spine b { font-size: 15px; line-height: 34px; }
   .spine i { font-size: 12px; }
   .items li { grid-template-columns: 1fr auto; }

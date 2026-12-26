@@ -25,7 +25,7 @@ const T = {
     src: ["Відео англійською", "Відео українською", "Подкаст англійською"], kind: ["Відео англійською", "Відео", "Подкаст англійською"], short: "Коротке відео",
     tabs: { bible: "Книги Біблії", topic: "Теми", author: "Автори", series: "Розбір книг" },
     ot: "Старий Завіт", nt: "Новий Завіт", chapters: "Розділи:", whole: "Усі",
-    startH: "Новий у вірі?", start: n => `Почни з ${n} відео про Євангеліє, молитву та Біблію`,
+    startH: "Робиш перші кроки у вірі?", start: n => `Почни з ${n} відео про Євангеліє, молитву та Біблію`,
     count: n => `${n.toLocaleString("uk")} ${plural(n, "результат", "результати", "результатів")}`, all: n => `Усі ${n.toLocaleString("uk")}, спочатку нові`,
     sort: "Порядок", sorts: { best: "Найкращий збіг", bible: "Як у Біблії", new: "Спочатку нові", old: "Спочатку старі" },
     more: n => `Показати ще ${n}`, clear: "Очистити все", remove: "Прибрати", min: n => `${n} хв`, onYt: "Є також на YouTube",
@@ -104,7 +104,7 @@ function writeHash() {
   if (state.series != null) p.set("series", L.series[state.series][0]);
   if (state.src) p.set("src", state.src.map(i => ["en", "uk", "pod"][i]).join(","));
   if (state.sort) p.set("sort", state.sort);
-  history.replaceState(null, "", "#" + p.toString().replace(/%2C/g, ","));
+  try { history.replaceState(null, "", "#" + p.toString().replace(/%2C/g, ",")); } catch { /* too many changes in a row, or an embedded page */ }
 }
 const sources = () => state.src || (lang === "uk" ? [1] : [0, 2]);
 
