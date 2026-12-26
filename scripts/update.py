@@ -8,6 +8,7 @@ the public podcast feed.
 """
 import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -30,6 +31,10 @@ HIDDEN_PLAYLISTS = {"To Be Watched"}
 ITUNES = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
 
 problems = []
+
+# Days a source may stay unread before the run is marked as failed, so that GitHub emails the owner.
+# One bad day is normal; the playlists are only read on Sundays.
+PATIENCE = {"videos": 3, "playlists": 15, "feed": 3}
 
 
 def attempt(name, fn, *args):
@@ -213,6 +218,16 @@ def pair_podcast_videos(items, videos, complete=False):
             same.remove(i["yt"])
 
 
+def silent_sources(status, today):
+    """Sources that nobody could read for too long. `status` holds the last good day of each."""
+    out = []
+    for name, last in sorted(status.items()):
+        days = (today - date.fromisoformat(last)).days
+        if days >= PATIENCE[name.split()[-1]]:
+            out.append(f"{name}: not read since {last}")
+    return out
+
+
 def save(items, playlists):
     order = {"en": 0, "uk": 1, "pod": 2}
     items.sort(key=lambda i: i.get("date", ""), reverse=True)
@@ -229,14 +244,22 @@ def main():
     full = ap.parse_args().full
     items = json.loads((DATA / "items.json").read_text(encoding="utf-8"))
     playlists = json.loads((DATA / "playlists.json").read_text(encoding="utf-8"))
+    status_file = DATA / "status.json"
+    status = json.loads(status_file.read_text(encoding="utf-8")) if status_file.exists() else {}
+    today = date.today()
+    for name in [f"{src} {what}" for src in CHANNELS for what in ("videos", "playlists")] + ["podcast feed"]:
+        status.setdefault(name, today.isoformat())
     before = len(items)
     worked, pod_videos = 0, {}
 
     for src in CHANNELS:
         found = attempt(f"{src} channel page", channel_items, src, None if full else 60)
         if not found:
+            if found is not None:
+                problems.append(f"{src} channel page: the list came back empty")
             continue
         worked += 1
+        status[f"{src} videos"] = today.isoformat()
         if src == "pod":
             pod_videos = found
         else:
@@ -246,10 +269,14 @@ def main():
             old = {k: v for k, v in playlists.items() if v["ch"] == src}
             if new and len(new) >= 0.9 * len(old):
                 playlists = {k: v for k, v in playlists.items() if v["ch"] != src} | new
+                status[f"{src} playlists"] = today.isoformat()
+            elif new is not None:
+                problems.append(f"{src} playlists: only {len(new)} of {len(old)} came back, so the old list stays")
 
     episodes = attempt("podcast feed", podcast)
     if episodes:
         worked += 1
+        status["podcast feed"] = today.isoformat()
         merge_podcast(items, episodes)
     pair_podcast_videos(items, pod_videos, complete=full)
 
@@ -258,6 +285,11 @@ def main():
     if not worked:
         sys.exit("No source could be read; nothing was changed.")
     save(items, playlists)
+    status_file.write_text(json.dumps(status, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    silent = "; ".join(silent_sources(status, today))
+    if silent and os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"silent={silent}\n")
     print(f"{before} items before, {len(items)} now, {len(playlists)} playlists")
 
 
