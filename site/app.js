@@ -283,6 +283,7 @@ function drawText() {
   const t = T[lang];
   document.documentElement.lang = lang; document.title = t.title;
   document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; });
+  if ($("#give")) $("#give").hidden = lang !== "en"; // the giving line is for English readers only
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   $("#q").placeholder = t.ph; $(".wipe").setAttribute("aria-label", t.wipe);
   $(".name").href = "#lang=" + lang;
