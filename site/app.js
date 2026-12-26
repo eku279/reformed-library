@@ -1,0 +1,292 @@
+"use strict";
+const REPO = "https://github.com/eku279/reformed-library";
+const T = {
+  en: {
+    name: "Reformed Library", title: "Reformed Library: videos and podcasts by Bible passage, topic and author",
+    h1: "Find a video or podcast on any Bible passage or topic",
+    searchLabel: "Search", ph: "John 3:16, prayer, Spurgeon", wipe: "Clear the search", sourceLabel: "Where to look",
+    src: ["Videos in English", "Videos in Ukrainian", "Podcast in English"], kind: ["Video", "Video in Ukrainian", "Podcast"], short: "Short video",
+    tabs: { bible: "Bible books", topic: "Topics", author: "Authors", series: "Books explained" },
+    ot: "Old Testament", nt: "New Testament", chapters: "Chapters in", whole: "All",
+    startH: "New to the faith?", start: n => `Start with ${n} videos on the gospel, prayer and the Bible`,
+    count: n => `${n.toLocaleString("en")} ${n === 1 ? "result" : "results"}`, newest: "Newest first", all: n => `All ${n.toLocaleString("en")}, newest first`,
+    sort: "Order", sorts: { best: "Best match", bible: "Bible order", new: "Newest", old: "Oldest" },
+    more: n => `Show ${n} more`, clear: "Clear all", remove: "Remove", min: n => `${n} min`, onYt: "Also on YouTube",
+    none: "Nothing matches all of these. Try fewer words, remove a filter, or tick another source above.",
+    load: "Loading the library", fail: "The list didn't load. Check your connection and reload the page.",
+    aboutH: "About this library", about1: "This library lists every public video on Reformed Explainer and Реформований пояснювач and every episode of the Reformed Thinking podcast. It checks for new ones every day.",
+    about2: "The videos and episodes are made with AI tools from Scripture, commentaries and Reformed authors. Use them with an open Bible and alongside your church.",
+    linksH: "Links", links: [["Reformed Explainer on YouTube", "https://www.youtube.com/@reformedexplainer"], ["Реформований пояснювач on YouTube", "https://www.youtube.com/channel/UCKXaV8ULzpeEzRIT9ZKHymg"], ["Reformed Thinking on Spotify", "https://open.spotify.com/show/49UYop2J7Fdy6mzrbVuedX"], ["Plain lists by book, topic and author", "browse/index.html"], ["Download the whole list (spreadsheet)", "library.csv"], ["Report a wrong link or label", REPO + "/issues/new"], ["Source code", REPO]],
+  },
+  uk: {
+    name: "Реформатська бібліотека", title: "Реформатська бібліотека: відео й подкасти за уривком Біблії, темою та автором",
+    h1: "Знайди відео чи подкаст на будь-який уривок Біблії чи тему",
+    searchLabel: "Пошук", ph: "Івана 3:16, молитва, Сперджен", wipe: "Очистити пошук", sourceLabel: "Де шукати",
+    src: ["Відео англійською", "Відео українською", "Подкаст англійською"], kind: ["Відео англійською", "Відео", "Подкаст англійською"], short: "Коротке відео",
+    tabs: { bible: "Книги Біблії", topic: "Теми", author: "Автори", series: "Розбір книг" },
+    ot: "Старий Завіт", nt: "Новий Завіт", chapters: "Розділи:", whole: "Усі",
+    startH: "Новий у вірі?", start: n => `Почни з ${n} відео про Євангеліє, молитву та Біблію`,
+    count: n => `${n.toLocaleString("uk")} ${plural(n, "результат", "результати", "результатів")}`, all: n => `Усі ${n.toLocaleString("uk")}, спочатку нові`,
+    sort: "Порядок", sorts: { best: "Найкращий збіг", bible: "Як у Біблії", new: "Спочатку нові", old: "Спочатку старі" },
+    more: n => `Показати ще ${n}`, clear: "Очистити все", remove: "Прибрати", min: n => `${n} хв`, onYt: "Є також на YouTube",
+    none: "За цими умовами нічого немає. Спробуй менше слів, прибери фільтр або познач ще одне джерело вгорі.",
+    load: "Бібліотека завантажується", fail: "Список не завантажився. Перевір з'єднання й онови сторінку.",
+    aboutH: "Про бібліотеку", about1: "Тут зібрано всі відкриті відео каналів Reformed Explainer і «Реформований пояснювач» та всі випуски подкасту Reformed Thinking. Нові додаються щодня.",
+    about2: "Відео й випуски створено за допомогою ШІ на основі Писання, коментарів і праць реформатських авторів. Дивись і слухай їх із відкритою Біблією та разом зі своєю церквою.",
+    linksH: "Посилання", links: [["«Реформований пояснювач» на YouTube", "https://www.youtube.com/channel/UCKXaV8ULzpeEzRIT9ZKHymg"], ["Reformed Explainer на YouTube", "https://www.youtube.com/@reformedexplainer"], ["Reformed Thinking у Spotify", "https://open.spotify.com/show/49UYop2J7Fdy6mzrbVuedX"], ["Прості списки за книгами, темами й авторами", "browse/uk.html"], ["Завантажити весь список (таблиця)", "library.csv"], ["Повідомити про помилку", REPO + "/issues/new"], ["Код проєкту", REPO]],
+  },
+};
+function plural(n, one, few, many) {
+  const a = n % 10, b = n % 100;
+  return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
+}
+const GROUPS = [[5, "law"], [17, "history"], [22, "poetry"], [39, "prophets"], [44, "gospels"], [57, "paul"], [65, "letters"], [66, "revelation"]];
+const cloth = n => GROUPS.find(g => n <= g[0])[1];
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
+
+let L, REF, state, lang, view = 40, hits = [];
+
+/* ---------- text matching ---------- */
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u0305\u0307\u0309-\u036f\u0591-\u05c7]/g, "").normalize("NFC").replace(/['’ʼ`‘ʿʾ]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const STOP = new Set("the a an of in on and to for is by with в у на і й та з із зі до про за що".split(" "));
+function stem(w) {
+  if (/[а-яіїєґ]/.test(w)) return w.length >= 7 ? w.slice(0, -2) : w.length >= 5 ? w.slice(0, -1) : w;
+  return w.length > 4 ? w.replace(/(ies|es|s|y)$/, "") : w;
+}
+function parseQuery(q) {
+  let text = q.toLowerCase().replace(/[’ʼ`‘]/g, "'").replace(/\s+/g, " ").replace(/\b(first|1st|second|2nd|third|3rd) (?=(\p{L}+))/gu, (all, n, next) => { const d = { f: 1, 1: 1, s: 2, 2: 2, t: 3, 3: 3 }[n[0]]; return L.names[`${d} ${next}`] ? d + " " : all; }).replace(/([123])-(ше|ге|тє|е|є)(?= )/, "$1").replace(/([123]) (послання )?до /, "$1 ");
+  const refs = [];
+  text = text.replace(REF, (all, pre, name, ch, v) => { const b = L.names[name]; if (!ch && all.trim() !== text.trim()) return all; refs.push([b, +ch || 0, +v || 0]); return pre + " "; });
+  const words = norm(text).split(" ").filter(w => w && !STOP.has(w));
+  return { refs, words };
+}
+function refHit(item, [b, ch, v]) {
+  let best = 0;
+  for (const [ib, ic, v1, v2] of item.r || []) {
+    if (ib !== b) continue;
+    if (!ch) best = Math.max(best, 5);
+    else if (ic === ch) best = Math.max(best, !v ? (v1 ? 5 : 6) : !v1 ? 3 : v >= v1 && v <= v2 ? 9 - Math.min(4, (v2 - v1) / 8) : 0);
+  }
+  return best;
+}
+function score(item, pq) {
+  let s = 0;
+  for (const r of pq.refs) { const h = refHit(item, r); if (!h) return 0; s += h * 10; }
+  for (const w of pq.words) {
+    const st = stem(w);
+    if (item._t.includes(" " + w + " ")) s += 12;
+    else if (item._t.includes(" " + st)) s += 8;
+    else if (item._m.includes(" " + st)) s += 5;
+    else return 0;
+  }
+  if (pq.words.length > 1 && item._t.includes(` ${pq.words.join(" ")} `)) s += 25;
+  return s ? s - Math.min(4, item._t.length / 60) : 1;
+}
+
+/* ---------- address bar ---------- */
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1)), num = k => Math.max(0, parseInt(p.get(k), 10) || 0);
+  const idx = (list, k) => { const i = p.has(k) ? list.findIndex(x => x[0] === p.get(k)) : -1; return i < 0 ? null : i; };
+  lang = T[p.get("lang")] ? p.get("lang") : lang;
+  const b = num("book");
+  state = { q: p.get("q") || "", book: b <= 66 ? b : 0, ch: num("ch"), topic: idx(L.topics, "topic"), author: idx(L.authorSlugs, "author"), series: idx(L.series, "series"), sort: T.en.sorts[p.get("sort")] ? p.get("sort") : "",
+    src: p.has("src") ? [0, 1, 2].filter(i => p.get("src").split(",").includes(["en", "uk", "pod"][i])) : null, tab: ["topic", "author", "series"].find(k => p.has(k)) || "bible" };
+}
+function writeHash() {
+  const p = new URLSearchParams();
+  p.set("lang", lang);
+  if (state.q) p.set("q", state.q);
+  if (state.book) p.set("book", state.book);
+  if (state.ch) p.set("ch", state.ch);
+  if (state.topic != null) p.set("topic", L.topics[state.topic][0]);
+  if (state.author != null) p.set("author", L.authorSlugs[state.author][0]);
+  if (state.series != null) p.set("series", L.series[state.series][0]);
+  if (state.src) p.set("src", state.src.map(i => ["en", "uk", "pod"][i]).join(","));
+  if (state.sort) p.set("sort", state.sort);
+  history.replaceState(null, "", "#" + p.toString().replace(/%2C/g, ","));
+}
+const sources = () => state.src || (lang === "uk" ? [1] : [0, 2]);
+
+/* ---------- filtering ---------- */
+const narrowed = () => state.q.trim() || state.book || state.topic != null || state.author != null || state.series != null;
+function run() {
+  const pq = parseQuery(state.q), on = new Set(sources()), bySrc = [0, 0, 0];
+  hits = [];
+  for (const it of L.items) {
+    if (state.book && !refHit(it, [state.book, state.ch, 0])) continue;
+    if (state.topic != null && !(it.c || []).includes(state.topic)) continue;
+    if (state.author != null && !(it.a || []).includes(state.author)) continue;
+    if (state.series != null && !(it.b || []).includes(state.series)) continue;
+    const s = score(it, pq);
+    if (!s) continue;
+    bySrc[it.s]++;
+    if (on.has(it.s)) hits.push([s, it]);
+  }
+  const mode = state.sort || (state.q.trim() ? "best" : state.book ? "bible" : "new");
+  const fresh = (a, b) => (b[1].d > a[1].d) - (b[1].d < a[1].d) || a[1]._i - b[1]._i;
+  const place = x => { const r = (x[1].r || []).find(r => !state.book || r[0] === state.book); return r ? r[0] * 1e6 + (r[1] || 0) * 1e3 + r[2] : 1e9; };
+  hits.sort(mode === "best" ? (a, b) => b[0] - a[0] || fresh(a, b) : mode === "bible" ? (a, b) => place(a) - place(b) || fresh(a, b) : mode === "old" ? (a, b) => -fresh(a, b) : fresh);
+  return { bySrc, mode };
+}
+
+const calm = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+const toResults = () => $("#results").scrollIntoView({ block: "start", behavior: calm() });
+
+/* ---------- drawing ---------- */
+const li = () => (lang === "uk" ? 1 : 0);
+function when(d) {
+  if (!d) return "";
+  if (d.length === 4) return d;
+  const [y, m, day] = d.split("-").map(Number);
+  const text = new Date(Date.UTC(y, m - 1, day || 1)).toLocaleDateString(lang === "uk" ? "uk" : "en-GB", { year: "numeric", month: "short", day: day ? "numeric" : undefined, timeZone: "UTC" });
+  return text.replace(/\sр\.$/, "");
+}
+const url = it => it.u || (it.s === 2 ? "https://open.spotify.com/episode/" + it.i : "https://www.youtube.com/" + (it.k ? "shorts/" : "watch?v=") + it.i);
+function drawItems() {
+  const t = T[lang], list = $(".items");
+  list.replaceChildren(...hits.slice(0, view).map(([, it]) => {
+    const names = (it.a || []).map(a => L.authors[a][li()]).filter(n => !it.t.includes(n));
+    const main = el("div", { className: "main" }, el("a", { className: "t", href: url(it), target: "_blank", rel: "noopener", textContent: it.t, lang: it.s === 1 ? "uk" : "en" }));
+    const extra = [names.join(", ")].filter(Boolean);
+    if (extra.length || it.y) {
+      const p = el("div", { className: "who" }, extra.join(""));
+      if (it.y) p.append(extra.length ? ". " : "", el("a", { href: "https://www.youtube.com/watch?v=" + it.y, target: "_blank", rel: "noopener", textContent: t.onYt }));
+      main.append(p);
+    }
+    return el("li", {}, el("div", { className: "kind", textContent: it.k ? t.short : t.kind[it.s] }), main,
+      el("div", { className: "when" }, it.n ? el("span", { textContent: t.min(Math.max(1, Math.round(it.n / 60))) }) : null, el("span", { textContent: when(it.d) })));
+  }));
+  const left = hits.length - view, more = $(".more");
+  more.hidden = left <= 0;
+  more.textContent = t.more(Math.min(40, left));
+}
+function facetCounts(key) {
+  const on = new Set(sources()), c = {};
+  for (const it of L.items) if (on.has(it.s)) for (const x of key === "r" ? new Set((it.r || []).map(r => r[0])) : it[key] || []) c[x] = (c[x] || 0) + 1;
+  return c;
+}
+function spines(from, to, counts, label) {
+  const top = Math.sqrt(Math.max(1, ...Object.values(counts)));
+  const shelf = el("div", { className: "shelf", role: "group" });
+  shelf.setAttribute("aria-label", label);
+  for (let n = from; n <= to; n++) {
+    const c = counts[n] || 0, name = L.books[n - 1][li()];
+    const b = el("button", { type: "button", className: "spine", disabled: !c && state.book !== n, title: `${name}: ${c}` }, el("b", { textContent: name }), el("i", { textContent: c || "" }));
+    b.style.setProperty("--h", Math.sqrt(c) / top); b.style.setProperty("--cloth", `var(--${cloth(n)})`);
+    b.setAttribute("aria-pressed", state.book === n); b.setAttribute("aria-label", `${name}, ${c}`);
+    b.dataset.key = "book" + n;
+    b.onclick = () => { set({ book: state.book === n ? 0 : n, ch: 0 }); $(".chapters")?.scrollIntoView({ block: "nearest", behavior: calm() }); };
+    shelf.append(b);
+  }
+  return shelf;
+}
+function drawPanel() {
+  const t = T[lang], panel = $("#panel"), keep = [...panel.querySelectorAll(".shelf")].map(s => s.scrollLeft), focus = document.activeElement?.dataset?.key;
+  $(".tabs").replaceChildren(...Object.entries(t.tabs).map(([k, name]) => {
+    const b = el("button", { type: "button", textContent: name, onclick: () => { state.tab = k; drawPanel(); $(`[data-key=tab-${k}]`).focus(); } });
+    b.setAttribute("role", "tab"); b.setAttribute("aria-selected", state.tab === k); b.dataset.key = "tab-" + k;
+    return b;
+  }));
+  panel.replaceChildren();
+  if (state.tab === "bible") {
+    const c = facetCounts("r"), startI = L.topics.findIndex(x => x[0] === "start"), startN = facetCounts("c")[startI];
+    const start = startN ? el("div", { className: "start" }, el("p", { textContent: t.startH }), el("button", { type: "button", textContent: t.start(startN), onclick: () => { set({ topic: startI, book: 0, ch: 0, q: "" }); toResults(); } })) : null;
+    panel.append(el("div", { className: "shelfrow" }, spines(1, 39, c, t.ot)), el("div", { className: "shelfrow" }, spines(40, 66, c, t.nt), start));
+    if (state.book) {
+      const on = new Set(sources()), chs = {};
+      for (const it of L.items) if (on.has(it.s)) for (const ch of new Set((it.r || []).filter(r => r[0] === state.book && r[1]).map(r => r[1]))) chs[ch] = (chs[ch] || 0) + 1;
+      const keys = Object.keys(chs).map(Number);
+      if (keys.length > 1) {
+        const row = el("div", { className: "chapters" }, el("span", { textContent: `${t.chapters} ${L.books[state.book - 1][li()]}` }));
+        for (const ch of [0, ...keys]) {
+          const b = el("button", { type: "button", textContent: ch || t.whole, title: ch ? String(chs[ch]) : "", onclick: () => { set({ ch }); toResults(); } });
+          b.setAttribute("aria-pressed", state.ch === ch); b.dataset.key = "ch" + ch; row.append(b);
+        }
+        panel.append(row);
+      }
+    }
+  } else {
+    const [key, rows] = { topic: ["c", L.topics.map(x => x.slice(1))], author: ["a", L.authors], series: ["b", L.series.map(x => x.slice(1))] }[state.tab];
+    const c = facetCounts(key), tab = state.tab;
+    let order = rows.map((_, i) => i).filter(i => c[i] || state[tab] === i);
+    if (tab !== "topic") order.sort((a, b) => (c[b] || 0) - (c[a] || 0));
+    panel.append(el("ul", { className: "list" }, ...order.map(i => {
+      const who = tab === "series" && rows[i][2] >= 0 ? el("small", { textContent: L.authors[rows[i][2]][li()] }) : null;
+      const b = el("button", { type: "button", onclick: () => { const off = state[tab] === i; set({ [tab]: off ? null : i }); if (!off) toResults(); } }, el("span", {}, rows[i][li()], who), el("span", { className: "n", textContent: c[i] || 0 }));
+      b.setAttribute("aria-pressed", state[tab] === i); b.dataset.key = tab + i;
+      return el("li", {}, b);
+    })));
+  }
+  panel.querySelectorAll(".shelf").forEach((s, i) => { s.scrollLeft = keep[i] || 0; });
+  if (focus && !focus.startsWith("tab-")) panel.querySelector(`[data-key="${focus}"]`)?.focus({ preventScroll: true });
+}
+function drawChosen() {
+  const t = T[lang], chips = [];
+  const chip = (text, change) => { const b = el("button", { type: "button", textContent: text + "  ×", onclick: () => set(change) }); b.setAttribute("aria-label", `${t.remove}: ${text}`); chips.push(b); };
+  if (state.book) chip(L.books[state.book - 1][li()] + (state.ch ? " " + state.ch : ""), { book: 0, ch: 0 });
+  if (state.topic != null) chip(L.topics[state.topic][1 + li()], { topic: null });
+  if (state.author != null) chip(L.authors[state.author][li()], { author: null });
+  if (state.series != null) chip(L.series[state.series][1 + li()], { series: null });
+  if (chips.length + !!state.q.trim() > 1) chips.push(el("button", { type: "button", className: "all", textContent: t.clear, onclick: () => set({ q: "", book: 0, ch: 0, topic: null, author: null, series: null }) }));
+  $(".chosen").replaceChildren(...chips);
+  $(".chosen").hidden = !chips.length;
+}
+function drawText() {
+  const t = T[lang];
+  document.documentElement.lang = lang; document.title = t.title;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; });
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $("#q").placeholder = t.ph; $(".wipe").setAttribute("aria-label", t.wipe);
+  $(".name").href = "#lang=" + lang;
+  $("#links").replaceChildren(...t.links.map(([text, href]) => el("li", {}, el("a", { href, textContent: text }))));
+}
+function draw(panel = true) {
+  const t = T[lang], { bySrc, mode } = run(), on = sources();
+  if (panel) drawPanel();
+  if ($("#q").value !== state.q) $("#q").value = state.q;
+  $(".wipe").hidden = !state.q;
+  const fs = $(".sources"), had = document.activeElement?.dataset?.src;
+  fs.querySelectorAll("label").forEach(x => x.remove());
+  for (const i of lang === "uk" ? [1, 0, 2] : [0, 2, 1]) {
+    const box = el("input", { type: "checkbox", checked: on.includes(i), onchange: e => set({ src: [0, 1, 2].filter(k => (k === i ? e.target.checked : on.includes(k))) }) });
+    box.dataset.src = i;
+    fs.append(el("label", {}, box, el("span", {}, t.src[i], " ", el("span", { className: "n", textContent: bySrc[i].toLocaleString(lang) }))));
+  }
+  if (had != null) fs.querySelector(`[data-src="${had}"]`)?.focus();
+  $("#count").textContent = narrowed() || !hits.length ? t.count(hits.length) : t.all(hits.length);
+  $("#sort").replaceChildren(...Object.entries(t.sorts).filter(([k]) => k !== "best" || state.q.trim()).map(([k, name]) => el("option", { value: k, textContent: name, selected: k === mode })));
+  $(".none").hidden = !!hits.length; $(".none").textContent = t.none;
+  drawChosen(); drawItems(); writeHash();
+}
+function set(change, panel = true) { Object.assign(state, change); if (!("sort" in change)) state.sort = ""; view = 40; draw(panel); }
+
+/* ---------- start ---------- */
+function start(data) {
+  L = data;
+  L.authorSlugs = L.authors.map(a => [norm(a[0]).replace(/ /g, "-")]);
+  const names = Object.keys(L.names).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  REF = new RegExp(`(^|[^\\p{L}\\p{N}])(${names})(?![\\p{L}])\\.?(?:\\s*(\\d{1,3})(?:\\s*[:.]\\s*(\\d{1,3}))?(?:\\s*[-–—]\\s*[\\d:]+)?)`, "giu");
+  L.items.forEach((it, i) => {
+    it._i = i; it._t = ` ${norm(it.t + " " + (it.x || ""))} `;
+    it._m = ` ${norm([...(it.a || []).flatMap(a => L.authors[a]), ...(it.c || []).flatMap(c => L.topics[c].slice(1)), ...(it.b || []).flatMap(b => L.series[b].slice(1, 3)), ...(it.r || []).flatMap(r => L.books[r[0] - 1])].join(" "))} `;
+  });
+  readHash(); drawText(); draw();
+  let timer;
+  $("#q").addEventListener("input", e => { clearTimeout(timer); timer = setTimeout(() => set({ q: e.target.value }, false), 120); });
+  $(".search").addEventListener("submit", e => { e.preventDefault(); clearTimeout(timer); set({ q: $("#q").value }, false); toResults(); $("#q").blur(); });
+  $(".wipe").onclick = () => { set({ q: "" }, false); $("#q").focus(); };
+  $("#sort").onchange = e => set({ sort: e.target.value }, false);
+  $(".more").onclick = () => { const from = view; view += 40; drawItems(); $(".items").children[from]?.querySelector("a").focus({ preventScroll: true }); };
+  document.querySelectorAll(".lang button").forEach(b => { b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem("lang", lang); } catch {} drawText(); draw(); }; });
+  addEventListener("hashchange", () => { readHash(); view = 40; drawText(); draw(); });
+}
+lang = "en";
+try { lang = localStorage.getItem("lang") || (/^(uk|ru)/.test(navigator.language) ? "uk" : "en"); } catch {}
+if (!T[lang]) lang = "en";
+const wanted = new URLSearchParams(location.hash.slice(1)).get("lang");
+if (T[wanted]) lang = wanted;
+drawText();
+$("#count").textContent = T[lang].load;
+if (window.LIBRARY) start(window.LIBRARY);
+else fetch("library.json").then(r => { if (!r.ok) throw r.status; return r.json(); }).then(start).catch(() => { $("#count").textContent = T[lang].fail; });

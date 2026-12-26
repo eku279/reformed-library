@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reformed Library: videos and podcasts by Bible passage, topic and author</title>
+<meta name="description" content="Search every video on Reformed Explainer and Реформований пояснювач and every Reformed Thinking podcast episode by Bible passage, topic, author or book. Free, in English and Ukrainian.">
+<link rel="canonical" href="https://eku279.github.io/reformed-library/">
+<meta property="og:title" content="Reformed Library">
+<meta property="og:description" content="Find a video or podcast on any Bible passage or topic, in English and Ukrainian.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eku279.github.io/reformed-library/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%237b2f35' d='M3 6h7v20H3z'/><path fill='%231d6461' d='M11 3h7v23h-7z'/><path fill='%232b4470' d='M19 9h7v17h-7z'/><path fill='%232c3f3a' d='M1 26h30v3H1z'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap">
+  <div class="top">
+    <a class="name" href="#" data-t="name">Reformed Library</a>
+    <div class="lang" role="group" aria-label="Language / Мова">
+      <button type="button" data-lang="en" lang="en">English</button>
+      <button type="button" data-lang="uk" lang="uk">Українська</button>
+    </div>
+  </div>
+  <h1 data-t="h1">Find a video or podcast on any Bible passage or topic</h1>
+  <form class="search" role="search">
+    <label class="sr" for="q" data-t="searchLabel">Search</label>
+    <input id="q" type="search" autocomplete="off" enterkeyhint="search">
+    <button type="button" class="wipe" hidden>×</button>
+  </form>
+  <fieldset class="sources"><legend class="sr" data-t="sourceLabel">Where to look</legend></fieldset>
+</header>
+<main class="wrap">
+  <section class="browse">
+    <div class="tabs" role="tablist"></div>
+    <div id="panel" role="tabpanel"></div>
+  </section>
+  <section class="results" id="results">
+    <div class="bar"><h2 aria-live="polite" id="count"></h2>
+      <label><span data-t="sort">Order</span> <select id="sort"></select></label></div>
+    <div class="chosen"></div>
+    <ol class="items"></ol>
+    <p class="none" hidden></p>
+    <button type="button" class="more" hidden></button>
+  </section>
+  <noscript><p>This page needs JavaScript to search. You can still <a href="browse/index.html">browse the plain lists</a>.</p></noscript>
+</main>
+<footer><div class="wrap">
+  <div><h2 data-t="aboutH">About this library</h2><p data-t="about1"></p><p data-t="about2"></p></div>
+  <div><h2 data-t="linksH">Links</h2><ul id="links"></ul></div>
+</div></footer>
+<script src="app.js"></script>
+</body>
+</html>
