@@ -1,0 +1,296 @@
+[
+ {
+  "id": "start",
+  "en": "New to the faith? Start here",
+  "uk": "Новий у вірі? Почни тут",
+  "playlists": [
+   "Start Here: The Gospel, Prayer and the Bible",
+   "Next Steps: Fighting Sin, Baptism and the Church",
+   "З чого почати: Євангеліє, молитва і Біблія",
+   "Наступні кроки: боротьба з гріхом, хрещення і Церква"
+  ]
+ },
+ {
+  "id": "systematic",
+  "en": "Systematic theology",
+  "uk": "Систематичне богослов'я",
+  "playlists": [
+   "Systematic Theology",
+   "Systematic Theology by Charles Hodge",
+   "Christian Theology by Millard J. Erickson",
+   "The Moody Handbook of Theology, Revised and Expanded by Paul Enns",
+   "Систематичне богослов'я",
+   "«Християнське богослов’я», автор — Міллард Дж. Еріксон",
+   "Довідник Муді з теології, перероблений та доповнений Полом Еннсом"
+  ]
+ },
+ {
+  "id": "biblical",
+  "en": "Biblical theology",
+  "uk": "Біблійне богослов'я",
+  "playlists": [
+   "Biblical Theology",
+   "The King in His Beauty: A Biblical Theology of the Old and New Testaments by Thomas R. Schreiner",
+   "An Old Testament Theology by Bruce K. Waltke",
+   "Біблійне богослов'я",
+   "Цар у своїй красі: біблійна теологія Старого та Нового Завітів, автор Томас Р. Шрайнер",
+   "«Теологія Старого Заповіту» Брюса К. Уолтке"
+  ]
+ },
+ {
+  "id": "god",
+  "en": "God: His names and titles",
+  "uk": "Бог: Його імена і титули",
+  "playlists": [
+   "The Titles of God",
+   "Титули Бога"
+  ]
+ },
+ {
+  "id": "christ",
+  "en": "Christ: His names and titles",
+  "uk": "Христос: Його імена і титули",
+  "playlists": [
+   "The Titles of Christ",
+   "The Titles of Jesus",
+   "Титули Христа"
+  ]
+ },
+ {
+  "id": "providence",
+  "en": "God's sovereignty and providence",
+  "uk": "Божа суверенність і провидіння",
+  "playlists": [
+   "Sovereignty of God",
+   "Providence",
+   "Providence by John Piper",
+   "Провидіння Джона Пайпера"
+  ]
+ },
+ {
+  "id": "history",
+  "en": "Church history",
+  "uk": "Історія Церкви",
+  "playlists": [
+   "Church History",
+   "Foxe's Book of Martyrs by John Foxe",
+   "Історія Церкви",
+   "Книга мучеників Фокса, Джон Фокс"
+  ]
+ },
+ {
+  "id": "counseling",
+  "en": "Biblical counseling",
+  "uk": "Біблійне консультування",
+  "playlists": [
+   "Biblical Counseling",
+   "Self-Confrontation: A Manual for In-Depth Biblical Discipleship by John C. Broger",
+   "Біблійне консультування",
+   "«Самопротистояння: посібник із поглибленого біблійного учнівства», автор — Джон К. Брогер",
+   "Самоконфронтація: посібник з поглибленого біблійного учнівства, автор Джон К. Брогер"
+  ]
+ },
+ {
+  "id": "sin",
+  "en": "Sin and its forms",
+  "uk": "Гріх і його види",
+  "playlists": [
+   "Sins of Omission",
+   "Sins of the Action",
+   "Sins of the Speech",
+   "Sins of the Heart",
+   "Гріхи упущення",
+   "Гріхи дії",
+   "Гріхи мови",
+   "Гріхи серця"
+  ]
+ },
+ {
+  "id": "suffering",
+  "en": "Suffering",
+  "uk": "Страждання",
+  "playlists": [
+   "Suffering",
+   "The Problem of Pain by C. S. Lewis",
+   "A Grief Observed by C. S. Lewis",
+   "Проблема болю, К. С. Льюїс",
+   "Горе, спостережуване К. С. Льюїсом"
+  ]
+ },
+ {
+  "id": "prayer",
+  "en": "Prayer",
+  "uk": "Молитва",
+  "playlists": [
+   "Prayer",
+   "Prayer and the Pastor",
+   "Extraordinary Prayer for the Revival of Religion by Jonathan Edwards",
+   "Молитва"
+  ]
+ },
+ {
+  "id": "discipleship",
+  "en": "Discipleship",
+  "uk": "Учнівство",
+  "playlists": [
+   "Discipleship",
+   "Growth Groups: How to Lead Disciple-Making Small Groups by Colin Marshall",
+   "Habits of Grace by David Mathis",
+   "Групи зростання: Як керувати малими групами, що займаються навчанням учнів, автор Колін Маршалл",
+   "«Звички благодаті» Девіда Метіса"
+  ]
+ },
+ {
+  "id": "family",
+  "en": "Family and marriage",
+  "uk": "Сім'я і шлюб",
+  "playlists": [
+   "Family and Marriage"
+  ]
+ },
+ {
+  "id": "leadership",
+  "en": "Church leadership",
+  "uk": "Церковне лідерство",
+  "playlists": [
+   "Church Leadership",
+   "The Qualifications of Elder",
+   "Brothers, We Are Not Professionals: A Plea to Pastors for Radical Ministry by John Piper",
+   "Кваліфікація старійшини",
+   "Брати, ми не професіонали, Джон Пайпер"
+  ]
+ },
+ {
+  "id": "preaching",
+  "en": "Preaching",
+  "uk": "Проповідь",
+  "playlists": [
+   "Preaching",
+   "Lectures to My Students by Charles Spurgeon",
+   "The Archer and the Arrow: Preaching the Very Words of God by Phillip D. Jensen and Paul Grimmond",
+   "Лекції моїм студентам Чарльза Сперджена"
+  ]
+ },
+ {
+  "id": "missions",
+  "en": "Missions",
+  "uk": "Місія",
+  "playlists": [
+   "Mission",
+   "Missions",
+   "Biblical Missions: Principles, Priorities, and Practices by Mark Tatlock and Christ Burnett",
+   "Місія",
+   "Біблійні місії: принципи, пріоритети та практика — Марк Татлок і Кріст Бернетт"
+  ]
+ },
+ {
+  "id": "apologetics",
+  "en": "Apologetics and evangelism",
+  "uk": "Апологетика і євангелізація",
+  "playlists": [
+   "Apologetics",
+   "Apologetics and Evangelism by Dr. Michael Vlach & Prof. Jesse Johnson",
+   "The Soul Winner by Charles Spurgeon",
+   "Апологетика",
+   "Апологетика та євангелізм, доктор Майкл Влах та професор Джессі Джонсон",
+   "«Той, хто здобуває душі» — Чарльз Сперджен"
+  ]
+ },
+ {
+  "id": "revival",
+  "en": "Revival",
+  "uk": "Пробудження",
+  "playlists": [
+   "Revival",
+   "Thoughts on Revival by Jonathan Edwards",
+   "Narrative of Surprising Conversions by Jonathan Edwards"
+  ]
+ },
+ {
+  "id": "gifts",
+  "en": "Spiritual gifts",
+  "uk": "Духовні дари",
+  "playlists": [
+   "Spiritual Gifts"
+  ]
+ },
+ {
+  "id": "warfare",
+  "en": "Spiritual warfare",
+  "uk": "Духовна боротьба",
+  "playlists": [
+   "Spiritual Warfare"
+  ]
+ },
+ {
+  "id": "hermeneutics",
+  "en": "How to interpret the Bible",
+  "uk": "Як тлумачити Біблію",
+  "playlists": [
+   "Biblical Hermeneutics",
+   "Hermeneutics",
+   "Introduction to Biblical Interpretation by William W. Klein, Craig L. Blomberg, and Robert L. Hubbard Jr.",
+   "New Testament Exegesis: A Handbook for Students and Pastors by Gordon D. Fee",
+   "New Testament Background",
+   "Біблійна герменевтика",
+   "Біблійне тлумачення Вільяма В. Кляйна, Крейга Л. Бломберга та Роберта Л. Хаббарда-молодшого.",
+   "Тло Нового Завіту"
+  ]
+ },
+ {
+  "id": "greek",
+  "en": "Greek word studies",
+  "uk": "Вивчення грецьких слів",
+  "playlists": [
+   "Greek Word Study",
+   "Вивчення грецьких слів"
+  ]
+ },
+ {
+  "id": "hebrew",
+  "en": "Hebrew word studies",
+  "uk": "Вивчення єврейських слів",
+  "playlists": [
+   "Hebrew Word Study",
+   "Вивчення єврейських слів"
+  ]
+ },
+ {
+  "id": "grammar",
+  "en": "Grammar in the English Bible",
+  "uk": "Граматика в англійській Біблії",
+  "playlists": [
+   "Grammar in the English Bible",
+   "Граматика в англійській Біблії"
+  ]
+ },
+ {
+  "id": "culture",
+  "en": "Culture and psychology",
+  "uk": "Культура і психологія",
+  "playlists": [
+   "Cultural Studies",
+   "Psychology",
+   "Psychological Bias",
+   "Психологія",
+   "Психологічні упередження"
+  ]
+ },
+ {
+  "id": "ukraine",
+  "en": "Ukraine",
+  "uk": "Україна",
+  "playlists": [
+   "Ukraine",
+   "Україна"
+  ]
+ },
+ {
+  "id": "music",
+  "en": "Worship music",
+  "uk": "Музика прославлення",
+  "playlists": [
+   "Worship Music"
+  ]
+ }
+]
