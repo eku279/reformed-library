@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: "37 5 * * 1-6"   # every day, newest items
     - cron: "37 5 * * 0"     # Sundays, everything
+    - cron: "17 18 * * *"    # every evening, newest items (also covers a morning GitHub skipped)
   push:
     branches: [main]
   workflow_dispatch:
@@ -29,6 +30,8 @@ jobs:
     permissions:
       contents: write
     timeout-minutes: 45
+    outputs:
+      silent: ${{ steps.update.outputs.silent }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -36,6 +39,7 @@ jobs:
           python-version: "3.13"
       - run: python -m unittest discover tests
       - name: Look for new videos and episodes
+        id: update
         if: github.event_name != 'push'
         run: |
           pip install --quiet --upgrade yt-dlp
@@ -66,3 +70,17 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v5
+
+  # The website is already saved and published by now. This only makes the run red,
+  # so that GitHub emails the owner when a source has been silent for days.
+  warn:
+    needs: [build, publish]
+    if: always() && needs.build.outputs.silent != '' && github.event.schedule != '17 18 * * *'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - env:
+          SILENT: ${{ needs.build.outputs.silent }}
+        run: |
+          echo "::error::These sources could not be read for days: $SILENT"
+          exit 1
