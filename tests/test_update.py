@@ -1,7 +1,13 @@
 import copy
+import json
 import sys
+import tempfile
 import unittest
+from contextlib import redirect_stdout
+from datetime import date
+from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import update  # noqa: E402
@@ -63,6 +69,57 @@ class Merge(unittest.TestCase):
         self.assertEqual([i.get("yt") for i in self.items], [None, None, "y2", "y1"])
         update.pair_podcast_videos(self.items, {"y1": videos["y1"], "y9": {"t": "Other", "sec": 1}}, complete=True)
         self.assertEqual([i.get("yt") for i in self.items], [None, None, None, "y1"])
+
+
+class Silence(unittest.TestCase):
+    STATUS = {"en videos": "2026-12-26", "en playlists": "2026-12-20", "podcast feed": "2026-12-26"}
+
+    def test_one_bad_day_is_normal(self):
+        self.assertEqual(update.silent_sources(self.STATUS, date(2026, 12, 28)), [])
+
+    def test_a_source_that_stops_is_reported(self):
+        self.assertEqual(update.silent_sources({**self.STATUS, "podcast feed": "2026-12-29"}, date(2026, 12, 29)),
+                         ["en videos: not read since 2026-12-26"])
+
+    def test_playlists_get_two_sundays(self):
+        self.assertEqual(update.silent_sources({"uk playlists": "2026-12-20"}, date(2027, 1, 3)), [])
+        self.assertEqual(len(update.silent_sources({"uk playlists": "2026-12-20"}, date(2027, 1, 4))), 1)
+
+
+class WholeRun(unittest.TestCase):
+    """main() with pretend sources, in a temporary data folder."""
+
+    def run_main(self, channel, feed, status):
+        with tempfile.TemporaryDirectory() as tmp:
+            data, output = Path(tmp), Path(tmp) / "output"
+            (data / "items.json").write_text(json.dumps(ITEMS))
+            (data / "playlists.json").write_text("{}")
+            (data / "status.json").write_text(json.dumps(status))
+            with patch.object(update, "DATA", data), patch.object(update, "problems", []) as problems, \
+                    patch.object(update, "channel_items", channel), patch.object(update, "podcast", feed), \
+                    patch.object(update.time, "sleep"), patch.object(sys, "argv", ["update.py"]), \
+                    patch.dict("os.environ", {"GITHUB_OUTPUT": str(output)}), redirect_stdout(StringIO()):
+                update.main()
+                return json.loads((data / "status.json").read_text()), list(problems), output.read_text() if output.exists() else ""
+
+    def feed(self):
+        return [{"guid": "g1", "t": "Grace", "date": "2026-07-01", "sec": 2100, "url": ""}]
+
+    def test_everything_works(self):
+        status, problems, output = self.run_main(lambda src, limit: {"v1": {"t": "Grace"}}, self.feed, {"en videos": "2020-01-01"})
+        self.assertEqual((status["en videos"], problems, output), (date.today().isoformat(), [], ""))
+
+    def test_youtube_stops_but_the_podcast_goes_on(self):
+        def blocked(src, limit):
+            raise OSError("blocked")
+        status, problems, output = self.run_main(blocked, self.feed, {"en videos": "2020-01-01"})
+        self.assertEqual(status["podcast feed"], date.today().isoformat())
+        self.assertEqual(len(problems), 3)
+        self.assertIn("en videos: not read since 2020-01-01", output)
+
+    def test_an_empty_list_is_a_problem(self):
+        _, problems, _ = self.run_main(lambda src, limit: {}, self.feed, {})
+        self.assertIn("en channel page: the list came back empty", problems)
 
 
 if __name__ == "__main__":
