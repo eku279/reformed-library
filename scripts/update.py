@@ -58,6 +58,11 @@ def clean(title):
     return re.sub(r"[\u200b-\u200d\ufeff]", "", title or "").strip()
 
 
+def secure(link):
+    link = (link or "").strip()
+    return link if link.startswith("https://") else ""
+
+
 def seconds(text):
     total = 0
     for part in (text or "0").split(":"):
@@ -113,7 +118,7 @@ def podcast():
     for item in ET.fromstring(get(PODCAST_FEED)).iter("item"):
         out.append({"guid": item.findtext("guid", "").strip(), "t": clean(item.findtext("title")),
                     "date": parsedate_to_datetime(item.findtext("pubDate")).date().isoformat(),
-                    "sec": seconds(item.findtext(f"{ITUNES}duration")), "url": (item.findtext("link") or "").strip()})
+                    "sec": seconds(item.findtext(f"{ITUNES}duration")), "url": secure(item.findtext("link"))})
     if not out:
         raise ValueError("empty podcast feed")
     return out
@@ -150,7 +155,7 @@ def merge_youtube(items, src, found, complete):
         if new.get("en"):
             it["en"] = new["en"]
     if complete and len(found) >= 0.97 * len(known):
-        gone = [v for v in known if v not in found]
+        gone = {v for v in known if v not in found}
         for vid in gone:
             print(f"- {src}: {known[vid]['t']}")
         items[:] = [i for i in items if not (i["src"] == src and i["id"] in gone)]
@@ -172,7 +177,7 @@ def merge_podcast(items, episodes):
             same.remove(it)
             it["guid"] = ep["guid"]
         if it is None:
-            it = {"id": ep["guid"], "src": "pod", "t": ep["t"], "date": ep["date"], "sec": ep["sec"], "url": ep["url"], "guid": ep["guid"]}
+            it = {"id": ep["guid"], "src": "pod", "t": ep["t"], "date": ep["date"], "sec": ep["sec"], "url": ep["url"] or "https://open.spotify.com/show/49UYop2J7Fdy6mzrbVuedX", "guid": ep["guid"]}
             items.append(it)
             print(f"+ podcast: {ep['t']} {ep['url']}")
         it["t"] = ep["t"]
@@ -190,8 +195,12 @@ def merge_podcast(items, episodes):
         items[:] = [i for i in items if id(i) not in gone]
 
 
-def pair_podcast_videos(items, videos):
-    """Give each episode the YouTube copy with the same title."""
+def pair_podcast_videos(items, videos, complete=False):
+    """Give each episode the YouTube copy with the same title (and the closest length, if several share it)."""
+    if complete and len(videos) >= 0.97 * sum("yt" in i for i in items):
+        for i in items:
+            if i.get("yt") and i["yt"] not in videos:      # the copy was taken down
+                del i["yt"]
     taken = {i["yt"] for i in items if i.get("yt")}
     free = defaultdict(list)
     for vid, v in videos.items():
@@ -199,7 +208,9 @@ def pair_podcast_videos(items, videos):
             free[key(v["t"])].append(vid)
     for i in items:
         if i["src"] == "pod" and not i.get("yt") and free[key(i["t"])]:
-            i["yt"] = free[key(i["t"])].pop(0)
+            same = free[key(i["t"])]
+            i["yt"] = min(same, key=lambda v: abs(videos[v].get("sec", 0) - i["sec"]))
+            same.remove(i["yt"])
 
 
 def save(items, playlists):
@@ -240,7 +251,7 @@ def main():
     if episodes:
         worked += 1
         merge_podcast(items, episodes)
-    pair_podcast_videos(items, pod_videos)
+    pair_podcast_videos(items, pod_videos, complete=full)
 
     for p in problems:
         print("::warning::" + p)

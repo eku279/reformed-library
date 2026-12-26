@@ -8,10 +8,10 @@ SITE = build.SITE
 URL = "https://eku279.github.io/reformed-library/"
 WORDS = {
     "en": dict(name="Reformed Library", h1="Browse the library", desc="Reformed videos and podcast episodes by Bible book, topic, author and book, free.",
-               book="Bible books", topic="Topics", author="Authors", series="Books explained", all="All lists",
+               book="Bible books", topic="Topics", author="Authors", series="Christian books", all="All lists",
                search="Search this list", other="Українською", kinds={0: "Videos", 2: "Podcast episodes"}, on="on"),
     "uk": dict(name="Реформатська бібліотека", h1="Уся бібліотека списками", desc="Реформатські відео за книгою Біблії, темою, автором і книгою, безкоштовно.",
-               book="Книги Біблії", topic="Теми", author="Автори", series="Розбір книг", all="Усі списки",
+               book="Книги Біблії", topic="Теми", author="Автори", series="Християнські книги", all="Усі списки",
                search="Шукати в цьому списку", other="In English", kinds={1: "Відео"}, on=""),
 }
 
@@ -44,7 +44,7 @@ def main():
     groups = {
         "book": [(i + 1, slug(b[0]), b, f"book={i + 1}") for i, b in enumerate(lib["books"])],
         "topic": [(i, t[0], t[1:3], f"topic={t[0]}") for i, t in enumerate(lib["topics"])],
-        "author": [(i, author_slug[i], a, f"author={author_slug[i]}") for i, a in enumerate(lib["authors"])],
+        "author": [(i, author_slug[i], a[:2], f"author={author_slug[i]}") for i, a in enumerate(lib["authors"])],
         "series": [(i, s[0], s[1:3], f"series={s[0]}") for i, s in enumerate(lib["series"])],
     }
     field = {"topic": "c", "author": "a", "series": "b"}

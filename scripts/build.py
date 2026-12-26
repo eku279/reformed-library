@@ -124,7 +124,7 @@ def main():
         "updated": max(i.get("date", "")[:10] for i in items),
         "books": [[x[0], x[2]] for x in BOOKS],
         "names": NAMES,
-        "authors": [[x["en"], x["uk"]] for x in authors],
+        "authors": [[x["en"], x["uk"], x["also"]] for x in authors],
         "topics": [[x["id"], x["en"], x["uk"]] for x in topics],
         "series": [[x["id"], x["en"], x["uk"], a_index[x["author"]] if x["author"] else -1] for x in series],
         "items": out,
