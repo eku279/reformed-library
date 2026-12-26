@@ -1,0 +1,53 @@
+{
+ "prayer": {
+  "en": "\\bpray(er|ers|ing|s|ed)?\\b",
+  "uk": "молит|моли(ся|мося|вся|лися)\\b"
+ },
+ "suffering": {
+  "en": "\\bsuffer|\\bafflict|\\btrials\\b",
+  "uk": "стражда|скорбот|наших випробуван",
+  "not": "Quakers|часів скорботи|тисячолітн"
+ },
+ "family": {
+  "en": "\\bmarriages?\\b|\\bmarital\\b|\\bwives\\b|\\bparenting\\b|\\bparents\\b|\\bdivorce\\b|\\bsingleness\\b|\\bbroken families\\b|\\bshepherding the family\\b|\\bprotect the family\\b|\\bhis own family\\b",
+  "uk": "шлюб|своїх дружин|\\bрозлучен|\\bвиховання дітей|батьківства$|неповага до батьків|пастирство сім|розбиті сім",
+  "not": "Spiritual Marriage|Church's Marriage|Шлюб Церкви"
+ },
+ "sin": {
+  "en": "\\bsins?\\b|\\bsinful\\b",
+  "uk": "\\bгріх(и|а|у|ів|ом|ам|ами|ах|ові|овн\\w+)?\\b",
+  "not": "Wilderness of Sin"
+ },
+ "revival": {
+  "en": "\\brevivals?\\b|\\bawakening\\b",
+  "uk": "\\bпробудженн|потреба у відродженні|справжнього відродження",
+  "not": "conscience|совіст|сумлін"
+ },
+ "gifts": {
+  "en": "spiritual gifts?\\b|\\btongues\\b|charismatic|\\bcessation\\b",
+  "uk": "духовн\\w+ дар|припинення дарів|харизматичн",
+  "not": "χάρισμα"
+ },
+ "warfare": {
+  "en": "spiritual warfare|\\bsatan\\b|\\bdemons\\b|armou?r of god",
+  "uk": "духовн\\w+ (боротьб|війн|битв)|\\bсатан(а|и|у|і|ою)\\b|\\bдемон(и|ів|ами)\\b"
+ },
+ "leadership": {
+  "en": "\\belders?\\b|\\beldership\\b|\\belder-qualified\\b|\\bdeacons?\\b|\\bpastors?\\b|\\bpastoral training\\b|\\bspiritual leadership\\b",
+  "uk": "старійшин|пресвітер|диякон|\\bпастор|пасторськ\\w+ підготовк|\\bлідерств",
+  "not": "Parting Blessing|Israel|Ізраїл"
+ },
+ "preaching": {
+  "en": "\\bpreach(er|ers|ing)?\\b",
+  "uk": "\\bпроповід(ь|і|дю|ник\\w*)\\b",
+  "not": "Women Who Gave"
+ },
+ "missions": {
+  "en": "\\bmissions\\b|\\bmissionar|great commission|global evangelism",
+  "uk": "місіонер|велик\\w+ доручен|глобальної євангелізації"
+ },
+ "apologetics": {
+  "en": "\\bapologetics?\\b|\\bevangelism\\b|\\bevangelistic\\b|sharing the gospel|\\bwin(ning)? souls\\b",
+  "uk": "апологет|євангелізаці|здобува\\w+ душ"
+ }
+}
