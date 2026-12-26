@@ -89,7 +89,7 @@ class Silence(unittest.TestCase):
 class WholeRun(unittest.TestCase):
     """main() with pretend sources, in a temporary data folder."""
 
-    def run_main(self, channel, feed, status):
+    def run_main(self, channel, feed, status, library=lambda src: {}, args=()):
         with tempfile.TemporaryDirectory() as tmp:
             data, output = Path(tmp), Path(tmp) / "output"
             (data / "items.json").write_text(json.dumps(ITEMS))
@@ -97,9 +97,11 @@ class WholeRun(unittest.TestCase):
             (data / "status.json").write_text(json.dumps(status))
             with patch.object(update, "DATA", data), patch.object(update, "problems", []) as problems, \
                     patch.object(update, "channel_items", channel), patch.object(update, "podcast", feed), \
-                    patch.object(update.time, "sleep"), patch.object(sys, "argv", ["update.py"]), \
+                    patch.object(update, "library_items", library), patch.object(update, "channel_playlists", lambda src: {}), \
+                    patch.object(update.time, "sleep"), patch.object(sys, "argv", ["update.py", *args]), \
                     patch.dict("os.environ", {"GITHUB_OUTPUT": str(output)}), redirect_stdout(StringIO()):
                 update.main()
+                self.saved = {i["id"] for i in json.loads((data / "items.json").read_text())}
                 return json.loads((data / "status.json").read_text()), list(problems), output.read_text() if output.exists() else ""
 
     def feed(self):
@@ -120,6 +122,25 @@ class WholeRun(unittest.TestCase):
     def test_an_empty_list_is_a_problem(self):
         _, problems, _ = self.run_main(lambda src, limit: {}, self.feed, {})
         self.assertIn("en channel page: the list came back empty", problems)
+
+    def test_unlisted_videos_are_listed_and_stay(self):
+        public = lambda src, limit: {"v1": {"t": "Grace"}, "v2": {"t": "Old video"}} if src == "en" else {"y1": {"t": "Grace"}}  # noqa: E731
+        hidden = lambda src: {"u1": {"t": "Unlisted (Psalm 132)", "sec": 300}} if src == "en" else {}  # noqa: E731
+        for args in ((), ("--full",)):
+            status, problems, _ = self.run_main(public, self.feed, {}, hidden, args)
+            self.assertIn("u1", self.saved)
+            self.assertEqual(status["en library"], date.today().isoformat())
+
+    def test_nothing_is_removed_while_the_unlisted_list_is_silent(self):
+        def blocked(src):
+            raise OSError("blocked")
+        many = {f"n{n}": {"t": f"New {n}"} for n in range(9)}
+        public = lambda src, limit: many if src == "en" else {"y1": {"t": "Grace"}}  # noqa: E731
+        self.run_main(public, self.feed, {}, lambda src: {}, ("--full",))
+        self.assertNotIn("v2", self.saved)
+        status, problems, output = self.run_main(public, self.feed, {"en library": "2020-01-01"}, blocked, ("--full",))
+        self.assertIn("v2", self.saved)
+        self.assertIn("en library: not read since 2020-01-01", output)
 
 
 if __name__ == "__main__":
