@@ -30,6 +30,7 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 400 17px/1.5
 a { color: var(--link); text-underline-offset: 3px; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
+#count:focus { outline: none; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [hidden] { display: none !important; }
@@ -56,7 +57,8 @@ h1 { font: 700 clamp(31px, 5vw, 52px)/1.08 var(--serif); max-width: 19ch; margin
 .tabs { display: flex; gap: 26px; overflow-x: auto; scrollbar-width: none; }
 .tabs button { flex: none; border: 0; background: none; padding: 9px 0; font: 600 19px/1.3 var(--serif); color: var(--soft); border-bottom: 3px solid transparent; }
 .tabs button[aria-selected=true] { color: var(--ink); border-color: var(--ink); }
-.tabs button:focus-visible { outline-offset: -3px; }
+.tabs button#count:focus { outline: none; }
+:focus-visible { outline-offset: -3px; }
 
 /* The shelf: one spine per Bible book, taller when there is more on it. */
 .shelfrow { display: flex; align-items: flex-end; gap: 40px; border-bottom: 7px solid var(--board); margin-top: 22px; }

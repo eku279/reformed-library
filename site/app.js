@@ -6,8 +6,8 @@ const T = {
     h1: "Find a video or podcast on any Bible passage or topic",
     searchLabel: "Search", ph: "John 3:16, prayer, Spurgeon", wipe: "Clear the search", sourceLabel: "Where to look",
     src: ["Videos in English", "Videos in Ukrainian", "Podcast in English"], kind: ["Video", "Video in Ukrainian", "Podcast"], short: "Short video",
-    tabs: { bible: "Bible books", topic: "Topics", author: "Authors", series: "Books explained" },
-    ot: "Old Testament", nt: "New Testament", chapters: "Chapters in", whole: "All",
+    tabs: { bible: "Bible books", topic: "Topics", author: "Authors", series: "Christian books" },
+    ot: "Old Testament", nt: "New Testament", chapters: name => `Chapters in ${name}`, whole: "All",
     startH: "New to the faith?", start: n => `Start with ${n} videos on the gospel, prayer and the Bible`,
     count: n => `${n.toLocaleString("en")} ${n === 1 ? "result" : "results"}`, newest: "Newest first", all: n => `All ${n.toLocaleString("en")}, newest first`,
     sort: "Order", sorts: { best: "Best match", bible: "Bible order", new: "Newest", old: "Oldest" },
@@ -15,7 +15,7 @@ const T = {
     none: "Nothing matches all of these. Try fewer words, remove a filter, or tick another source above.",
     load: "Loading the library", fail: "The list didn't load. Check your connection and reload the page.",
     aboutH: "About this library", about1: "This library lists every public video on Reformed Explainer and Реформований пояснювач and every episode of the Reformed Thinking podcast. It checks for new ones every day.",
-    about2: "The videos and episodes are made with AI tools from Scripture, commentaries and Reformed authors. Use them with an open Bible and alongside your church.",
+    about2: "The videos and episodes are made with AI tools from Scripture, commentaries and Christian books. Use them with an open Bible and alongside your church.",
     linksH: "Links", links: [["Reformed Explainer on YouTube", "https://www.youtube.com/@reformedexplainer"], ["Реформований пояснювач on YouTube", "https://www.youtube.com/channel/UCKXaV8ULzpeEzRIT9ZKHymg"], ["Reformed Thinking on Spotify", "https://open.spotify.com/show/49UYop2J7Fdy6mzrbVuedX"], ["Plain lists by book, topic and author", "browse/index.html"], ["Download the whole list (spreadsheet)", "library.csv"], ["Report a wrong link or label", REPO + "/issues/new"], ["Source code", REPO]],
   },
   uk: {
@@ -23,8 +23,8 @@ const T = {
     h1: "Знайди відео чи подкаст на будь-який уривок Біблії чи тему",
     searchLabel: "Пошук", ph: "Івана 3:16, молитва, Сперджен", wipe: "Очистити пошук", sourceLabel: "Де шукати",
     src: ["Відео англійською", "Відео українською", "Подкаст англійською"], kind: ["Відео англійською", "Відео", "Подкаст англійською"], short: "Коротке відео",
-    tabs: { bible: "Книги Біблії", topic: "Теми", author: "Автори", series: "Розбір книг" },
-    ot: "Старий Завіт", nt: "Новий Завіт", chapters: "Розділи:", whole: "Усі",
+    tabs: { bible: "Книги Біблії", topic: "Теми", author: "Автори", series: "Християнські книги" },
+    ot: "Старий Завіт", nt: "Новий Завіт", chapters: name => `${name}: розділи`, whole: "Усі",
     startH: "Робиш перші кроки у вірі?", start: n => `Почни з ${n} відео про Євангеліє, молитву та Біблію`,
     count: n => `${n.toLocaleString("uk")} ${plural(n, "результат", "результати", "результатів")}`, all: n => `Усі ${n.toLocaleString("uk")}, спочатку нові`,
     sort: "Порядок", sorts: { best: "Найкращий збіг", bible: "Як у Біблії", new: "Спочатку нові", old: "Спочатку старі" },
@@ -32,7 +32,7 @@ const T = {
     none: "За цими умовами нічого немає. Спробуй менше слів, прибери фільтр або познач ще одне джерело вгорі.",
     load: "Бібліотека завантажується", fail: "Список не завантажився. Перевір з'єднання й онови сторінку.",
     aboutH: "Про бібліотеку", about1: "Тут зібрано всі відкриті відео каналів Reformed Explainer і «Реформований пояснювач» та всі випуски подкасту Reformed Thinking. Нові додаються щодня.",
-    about2: "Відео й випуски створено за допомогою ШІ на основі Писання, коментарів і праць реформатських авторів. Дивись і слухай їх із відкритою Біблією та разом зі своєю церквою.",
+    about2: "Відео й випуски створено за допомогою ШІ на основі Писання, коментарів і християнських книг. Дивись і слухай їх із відкритою Біблією та разом зі своєю церквою.",
     linksH: "Посилання", links: [["«Реформований пояснювач» на YouTube", "https://www.youtube.com/channel/UCKXaV8ULzpeEzRIT9ZKHymg"], ["Reformed Explainer на YouTube", "https://www.youtube.com/@reformedexplainer"], ["Reformed Thinking у Spotify", "https://open.spotify.com/show/49UYop2J7Fdy6mzrbVuedX"], ["Прості списки за книгами, темами й авторами", "browse/uk.html"], ["Завантажити весь список (таблиця)", "library.csv"], ["Повідомити про помилку", REPO + "/issues/new"], ["Код проєкту", REPO]],
   },
 };
@@ -57,16 +57,21 @@ function stem(w) {
 function parseQuery(q) {
   let text = q.toLowerCase().replace(/[’ʼ`‘]/g, "'").replace(/\s+/g, " ").replace(/\b(first|1st|second|2nd|third|3rd) (?=(\p{L}+))/gu, (all, n, next) => { const d = { f: 1, 1: 1, s: 2, 2: 2, t: 3, 3: 3 }[n[0]]; return L.names[`${d} ${next}`] ? d + " " : all; }).replace(/([123])-(ше|ге|тє|е|є)(?= )/, "$1").replace(/([123]) (послання )?до /, "$1 ");
   const refs = [];
-  text = text.replace(REF, (all, pre, name, ch, v) => { const b = L.names[name]; if (!ch && all.trim() !== text.trim()) return all; refs.push([b, +ch || 0, +v || 0]); return pre + " "; });
+  text = text.replace(REF, (all, pre, name, ch, v, to, toVerse) => {
+    if (!ch && all.trim() !== text.trim()) return all;          // "john piper" is an author, "john" alone is the book
+    const c = +ch || 0, v1 = +v || 0, last = +to || 0;
+    refs.push([L.names[name], c, v1, !v1 ? 0 : toVerse ? 999 : Math.max(v1, last), !v1 && last > c ? last : c]);
+    return pre + " ";
+  });
   const words = norm(text).split(" ").filter(w => w && !STOP.has(w));
   return { refs, words };
 }
-function refHit(item, [b, ch, v]) {
+function refHit(item, [b, ch, v, vEnd = v, chEnd = ch]) {
   let best = 0;
   for (const [ib, ic, v1, v2] of item.r || []) {
     if (ib !== b) continue;
     if (!ch) best = Math.max(best, 5);
-    else if (ic === ch) best = Math.max(best, !v ? (v1 ? 5 : 6) : !v1 ? 3 : v >= v1 && v <= v2 ? 9 - Math.min(4, (v2 - v1) / 8) : 0);
+    else if (ic >= ch && ic <= chEnd) best = Math.max(best, !v ? (v1 ? 5 : 6) : !v1 ? 3 : v <= v2 && vEnd >= v1 ? 9 - Math.min(4, (Math.abs(v1 - v) + Math.abs(v2 - vEnd)) / 8) : 0);
   }
   return best;
 }
@@ -93,7 +98,7 @@ function readHash() {
   state = { q: p.get("q") || "", book: b <= 66 ? b : 0, ch: num("ch"), topic: idx(L.topics, "topic"), author: idx(L.authorSlugs, "author"), series: idx(L.series, "series"), sort: T.en.sorts[p.get("sort")] ? p.get("sort") : "",
     src: p.has("src") ? [0, 1, 2].filter(i => p.get("src").split(",").includes(["en", "uk", "pod"][i])) : null, tab: ["topic", "author", "series"].find(k => p.has(k)) || "bible" };
 }
-function writeHash() {
+function writeHash(push) {
   const p = new URLSearchParams();
   p.set("lang", lang);
   if (state.q) p.set("q", state.q);
@@ -104,7 +109,9 @@ function writeHash() {
   if (state.series != null) p.set("series", L.series[state.series][0]);
   if (state.src) p.set("src", state.src.map(i => ["en", "uk", "pod"][i]).join(","));
   if (state.sort) p.set("sort", state.sort);
-  try { history.replaceState(null, "", "#" + p.toString().replace(/%2C/g, ",")); } catch { /* too many changes in a row, or an embedded page */ }
+  const hash = "#" + p.toString().replace(/%2C/g, ",");
+  if (hash === location.hash) return;
+  try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch { /* too many changes in a row, or an embedded page */ }
 }
 const sources = () => state.src || (lang === "uk" ? [1] : [0, 2]);
 
@@ -142,11 +149,11 @@ function when(d) {
   const text = new Date(Date.UTC(y, m - 1, day || 1)).toLocaleDateString(lang === "uk" ? "uk" : "en-GB", { year: "numeric", month: "short", day: day ? "numeric" : undefined, timeZone: "UTC" });
   return text.replace(/\sр\.$/, "");
 }
-const url = it => it.u || (it.s === 2 ? "https://open.spotify.com/episode/" + it.i : "https://www.youtube.com/" + (it.k ? "shorts/" : "watch?v=") + it.i);
+const url = it => /^https:\/\//.test(it.u || "") ? it.u : (it.s === 2 ? "https://open.spotify.com/episode/" + it.i : "https://www.youtube.com/" + (it.k ? "shorts/" : "watch?v=") + it.i);
 function drawItems() {
   const t = T[lang], list = $(".items");
   list.replaceChildren(...hits.slice(0, view).map(([, it]) => {
-    const names = (it.a || []).map(a => L.authors[a][li()]).filter(n => !it.t.includes(n));
+    const names = (it.a || []).filter(a => ![...L.authors[a].slice(0, 2), ...L.authors[a][2].split(", ")].some(n => n && it.t.includes(n))).map(a => L.authors[a][li()]);
     const main = el("div", { className: "main" }, el("a", { className: "t", href: url(it), target: "_blank", rel: "noopener", textContent: it.t, lang: it.s === 1 ? "uk" : "en" }));
     const extra = [names.join(", ")].filter(Boolean);
     if (extra.length || it.y) {
@@ -185,10 +192,10 @@ function drawPanel() {
   const t = T[lang], panel = $("#panel"), keep = [...panel.querySelectorAll(".shelf")].map(s => s.scrollLeft), focus = document.activeElement?.dataset?.key;
   $(".tabs").replaceChildren(...Object.entries(t.tabs).map(([k, name]) => {
     const b = el("button", { type: "button", textContent: name, onclick: () => { state.tab = k; drawPanel(); $(`[data-key=tab-${k}]`).focus(); } });
-    b.setAttribute("role", "tab"); b.setAttribute("aria-selected", state.tab === k); b.dataset.key = "tab-" + k;
+    b.setAttribute("role", "tab"); b.setAttribute("aria-selected", state.tab === k); b.setAttribute("aria-controls", "panel"); b.tabIndex = state.tab === k ? 0 : -1; b.id = b.dataset.key = "tab-" + k;
     return b;
   }));
-  panel.replaceChildren();
+  panel.replaceChildren(); panel.setAttribute("aria-labelledby", "tab-" + state.tab);
   if (state.tab === "bible") {
     const c = facetCounts("r"), startI = L.topics.findIndex(x => x[0] === "start"), startN = facetCounts("c")[startI];
     const start = startN ? el("div", { className: "start" }, el("p", { textContent: t.startH }), el("button", { type: "button", textContent: t.start(startN), onclick: () => { set({ topic: startI, book: 0, ch: 0, q: "" }); toResults(); } })) : null;
@@ -198,7 +205,7 @@ function drawPanel() {
       for (const it of L.items) if (on.has(it.s)) for (const ch of new Set((it.r || []).filter(r => r[0] === state.book && r[1]).map(r => r[1]))) chs[ch] = (chs[ch] || 0) + 1;
       const keys = Object.keys(chs).map(Number);
       if (keys.length > 1) {
-        const row = el("div", { className: "chapters" }, el("span", { textContent: `${t.chapters} ${L.books[state.book - 1][li()]}` }));
+        const row = el("div", { className: "chapters" }, el("span", { textContent: t.chapters(L.books[state.book - 1][li()]) }));
         for (const ch of [0, ...keys]) {
           const b = el("button", { type: "button", textContent: ch || t.whole, title: ch ? String(chs[ch]) : "", onclick: () => { set({ ch }); toResults(); } });
           b.setAttribute("aria-pressed", state.ch === ch); b.dataset.key = "ch" + ch; row.append(b);
@@ -223,12 +230,12 @@ function drawPanel() {
 }
 function drawChosen() {
   const t = T[lang], chips = [];
-  const chip = (text, change) => { const b = el("button", { type: "button", textContent: text + "  ×", onclick: () => set(change) }); b.setAttribute("aria-label", `${t.remove}: ${text}`); chips.push(b); };
+  const chip = (text, change) => { const b = el("button", { type: "button", textContent: text + "  ×", onclick: () => { set(change); ($(".chosen button") || $("#count")).focus({ preventScroll: true }); } }); b.setAttribute("aria-label", `${t.remove}: ${text}`); chips.push(b); };
   if (state.book) chip(L.books[state.book - 1][li()] + (state.ch ? " " + state.ch : ""), { book: 0, ch: 0 });
   if (state.topic != null) chip(L.topics[state.topic][1 + li()], { topic: null });
   if (state.author != null) chip(L.authors[state.author][li()], { author: null });
   if (state.series != null) chip(L.series[state.series][1 + li()], { series: null });
-  if (chips.length + !!state.q.trim() > 1) chips.push(el("button", { type: "button", className: "all", textContent: t.clear, onclick: () => set({ q: "", book: 0, ch: 0, topic: null, author: null, series: null }) }));
+  if (chips.length + !!state.q.trim() > 1) chips.push(el("button", { type: "button", className: "all", textContent: t.clear, onclick: () => set({ q: "", book: 0, ch: 0, topic: null, author: null, series: null }) || $("#count").focus({ preventScroll: true }) }));
   $(".chosen").replaceChildren(...chips);
   $(".chosen").hidden = !chips.length;
 }
@@ -241,7 +248,7 @@ function drawText() {
   $(".name").href = "#lang=" + lang;
   $("#links").replaceChildren(...t.links.map(([text, href]) => el("li", {}, el("a", { href, textContent: text }))));
 }
-function draw(panel = true) {
+function draw(panel = true, push = false) {
   const t = T[lang], { bySrc, mode } = run(), on = sources();
   if (panel) drawPanel();
   if ($("#q").value !== state.q) $("#q").value = state.q;
@@ -257,24 +264,32 @@ function draw(panel = true) {
   $("#count").textContent = narrowed() || !hits.length ? t.count(hits.length) : t.all(hits.length);
   $("#sort").replaceChildren(...Object.entries(t.sorts).filter(([k]) => k !== "best" || state.q.trim()).map(([k, name]) => el("option", { value: k, textContent: name, selected: k === mode })));
   $(".none").hidden = !!hits.length; $(".none").textContent = t.none;
-  drawChosen(); drawItems(); writeHash();
+  drawChosen(); drawItems(); writeHash(push);
 }
-function set(change, panel = true) { Object.assign(state, change); if (!("sort" in change)) state.sort = ""; view = 40; draw(panel); }
+// Back undoes one click, or a whole search, not each letter typed.
+function set(change, panel = true, push = true) { Object.assign(state, change); if (!("sort" in change)) state.sort = ""; view = 40; draw(panel, push); }
 
 /* ---------- start ---------- */
 function start(data) {
   L = data;
   L.authorSlugs = L.authors.map(a => [norm(a[0]).replace(/ /g, "-")]);
   const names = Object.keys(L.names).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-  REF = new RegExp(`(^|[^\\p{L}\\p{N}])(${names})(?![\\p{L}])\\.?(?:\\s*(\\d{1,3})(?:\\s*[:.]\\s*(\\d{1,3}))?(?:\\s*[-–—]\\s*[\\d:]+)?)`, "giu");
+  REF = new RegExp(`(^|[^\\p{L}\\p{N}])(${names})(?![\\p{L}])\\.?(?:\\s*(\\d{1,3})(?:\\s*[:.]\\s*(\\d{1,3}))?(?:\\s*[-–—]\\s*(\\d{1,3})(?:\\s*:\\s*(\\d{1,3}))?)?)?`, "giu");
   L.items.forEach((it, i) => {
     it._i = i; it._t = ` ${norm(it.t + " " + (it.x || ""))} `;
     it._m = ` ${norm([...(it.a || []).flatMap(a => L.authors[a]), ...(it.c || []).flatMap(c => L.topics[c].slice(1)), ...(it.b || []).flatMap(b => L.series[b].slice(1, 3)), ...(it.r || []).flatMap(r => L.books[r[0] - 1])].join(" "))} `;
   });
-  readHash(); drawText(); draw();
+  readHash();
+  if (!state.q) state.q = $("#q").value;        // typed while the list was still loading
+  drawText(); draw();
+  $(".tabs").addEventListener("keydown", e => {
+    const all = Object.keys(T.en.tabs), now = all.indexOf(state.tab), to = { ArrowRight: now + 1, ArrowLeft: now + all.length - 1, Home: 0, End: all.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault(); state.tab = all[to % all.length]; drawPanel(); $("#tab-" + state.tab).focus();
+  });
   let timer;
-  $("#q").addEventListener("input", e => { clearTimeout(timer); timer = setTimeout(() => set({ q: e.target.value }, false), 120); });
-  $(".search").addEventListener("submit", e => { e.preventDefault(); clearTimeout(timer); set({ q: $("#q").value }, false); toResults(); $("#q").blur(); });
+  $("#q").addEventListener("input", e => { clearTimeout(timer); timer = setTimeout(() => set({ q: e.target.value }, false, !state.q), 120); });
+  $(".search").addEventListener("submit", e => { e.preventDefault(); clearTimeout(timer); set({ q: $("#q").value }, false, false); toResults(); $("#q").blur(); });
   $(".wipe").onclick = () => { set({ q: "" }, false); $("#q").focus(); };
   $("#sort").onchange = e => set({ sort: e.target.value }, false);
   $(".more").onclick = () => { const from = view; view += 40; drawItems(); $(".items").children[from]?.querySelector("a").focus({ preventScroll: true }); };
