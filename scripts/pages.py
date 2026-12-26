@@ -9,10 +9,10 @@ URL = "https://eku279.github.io/reformed-library/"
 WORDS = {
     "en": dict(name="Reformed Library", h1="Browse the library", desc="Reformed videos and podcast episodes by Bible book, topic, author and book, free.",
                book="Bible books", topic="Topics", author="Authors", series="Christian books", all="All lists",
-               search="Search this list", other="Українською", kinds={0: "Videos", 2: "Podcast episodes"}, on="on"),
+               search="Search this list", other="Українською", kinds={0: "Videos: Reformed Explainer", 2: "Podcast: Reformed Thinking"}, on="on"),
     "uk": dict(name="Реформатська бібліотека", h1="Уся бібліотека списками", desc="Реформатські відео за книгою Біблії, темою, автором і книгою, безкоштовно.",
                book="Книги Біблії", topic="Теми", author="Автори", series="Християнські книги", all="Усі списки",
-               search="Шукати в цьому списку", other="In English", kinds={1: "Відео"}, on=""),
+               search="Шукати в цьому списку", other="In English", kinds={1: "Відео: Реформований пояснювач"}, on=""),
 }
 
 
@@ -72,7 +72,7 @@ def main():
                     part = [it for it in items if it["s"] == source]
                     if part:
                         body += f'<h2>{label} ({len(part)})</h2><ol class="items">' + "".join(
-                            f'<li><div class="kind">{f"{max(1, round(it["n"] / 60))} " + ("min" if lang == "en" else "хв") if it["n"] else ""}</div>'
+                            f'<li><div class="meta"><b class="long">{length(it, lang)}</b></div>'
                             f'<div class="main"><a class="t" href="{html.escape(href(it))}">{html.escape(it["t"])}</a></div></li>' for it in part) + "</ol>"
                 body += f'<p><a href="../{"index" if lang == "en" else "uk"}.html">{w["all"]}</a></p>'
                 twin = f"browse/{other}/{kind}-{name_slug}.html" if listed[other, kind, ident] else ""
@@ -83,6 +83,15 @@ def main():
     (SITE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f"<url><loc>{URL}{'' if p == 'index.html' else p}</loc><lastmod>{lib['updated'][:10]}</lastmod></url>\n" for p in paths) + "</urlset>\n", encoding="utf-8")
     print(f"{len(paths)} pages from {n_books} Bible books and {sum(map(len, groups.values())) - n_books} other lists")
+
+
+def length(it, lang):
+    """How long an item takes, such as "9 min" or "1 h 21 min". Shorts come without a length, but are never over 3 minutes."""
+    hour, minute = ("h", "min") if lang == "en" else ("год", "хв")
+    if not it["n"]:
+        return ("under 3 min" if lang == "en" else "до 3 хв") if it.get("k") else ""
+    h, m = divmod(max(1, round(it["n"] / 60)), 60)
+    return " ".join(([f"{h} {hour}"] if h else []) + ([f"{m} {minute}"] if m or not h else []))
 
 
 def href(it):
