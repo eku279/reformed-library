@@ -339,7 +339,7 @@ function start(data) {
   addEventListener("hashchange", () => { readHash(); view = 40; drawText(); draw(); });
 }
 lang = "en";
-try { lang = localStorage.getItem("lang") || (/^(uk|ru)/.test(navigator.language) ? "uk" : "en"); } catch {}
+try { const s = localStorage.getItem("site-lang"); lang = (s && (s === "uk" ? "uk" : "en")) || localStorage.getItem("lang") || (/^(uk|ru)/.test(navigator.language) ? "uk" : "en"); } catch {}
 if (!T[lang]) lang = "en";
 const wanted = new URLSearchParams(location.hash.slice(1)).get("lang");
 if (T[wanted]) lang = wanted;
