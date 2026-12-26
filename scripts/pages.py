@@ -1,0 +1,93 @@
+"""Write plain list pages (site/browse/) that work without JavaScript and that search engines can read."""
+import html
+import re
+
+import build
+
+SITE = build.SITE
+URL = "https://eku279.github.io/reformed-library/"
+WORDS = {
+    "en": dict(name="Reformed Library", h1="Browse the library", desc="Reformed videos and podcast episodes by Bible book, topic, author and book, free.",
+               book="Bible books", topic="Topics", author="Authors", series="Books explained", all="All lists",
+               search="Search this list", other="Українською", kinds={0: "Videos", 2: "Podcast episodes"}, on="on"),
+    "uk": dict(name="Реформатська бібліотека", h1="Уся бібліотека списками", desc="Реформатські відео за книгою Біблії, темою, автором і книгою, безкоштовно.",
+               book="Книги Біблії", topic="Теми", author="Автори", series="Розбір книг", all="Усі списки",
+               search="Шукати в цьому списку", other="In English", kinds={1: "Відео"}, on=""),
+}
+
+
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def page(lang, title, desc, body, path, other):
+    w = WORDS[lang]
+    up = "../" * path.count("/")
+    alt = f'<link rel="alternate" hreflang="{"uk" if lang == "en" else "en"}" href="{URL}{other}">' if other else ""
+    switch = f'<a href="{up}{other}">{w["other"]}</a>' if other else ""
+    (SITE / path).parent.mkdir(parents=True, exist_ok=True)
+    (SITE / path).write_text(f"""<!DOCTYPE html>
+<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
+<link rel="canonical" href="{URL}{path}">{alt}<link rel="stylesheet" href="{up}style.css"></head>
+<body class="plain"><header class="wrap"><div class="top"><a class="name" href="{up}index.html#lang={lang}">{w["name"]}</a>{switch}</div></header>
+<main class="wrap">{body}</main></body></html>
+""", encoding="utf-8")
+    return path
+
+
+def main():
+    lib = build.main()
+    paths = ["index.html"]
+    n_books = len(lib["books"])
+    author_slug = [re.sub(r" +", "-", re.sub(r"[^\w]+", " ", a[0].lower().replace("é", "e").replace("'", "")).strip()) for a in lib["authors"]]
+    groups = {
+        "book": [(i + 1, slug(b[0]), b, f"book={i + 1}") for i, b in enumerate(lib["books"])],
+        "topic": [(i, t[0], t[1:3], f"topic={t[0]}") for i, t in enumerate(lib["topics"])],
+        "author": [(i, author_slug[i], a, f"author={author_slug[i]}") for i, a in enumerate(lib["authors"])],
+        "series": [(i, s[0], s[1:3], f"series={s[0]}") for i, s in enumerate(lib["series"])],
+    }
+    field = {"topic": "c", "author": "a", "series": "b"}
+
+    def has(it, kind, ident):
+        return any(r[0] == ident for r in it.get("r", [])) if kind == "book" else ident in it.get(field[kind], [])
+
+    listed = {(lang, kind, ident): [it for it in lib["items"] if it["s"] in WORDS[lang]["kinds"] and has(it, kind, ident)]
+              for lang in WORDS for kind, rows in groups.items() for ident, *_ in rows}
+    for li, lang in enumerate(("en", "uk")):
+        w, other = WORDS[lang], ("uk", "en")[li]
+        index = f"<h1>{w['h1']}</h1>"
+        for kind, rows in groups.items():
+            index += f'<h2>{w[kind]}</h2><ul class="links">'
+            for ident, name_slug, names, query in rows:
+                items = listed[lang, kind, ident]
+                if not items:
+                    continue
+                name, path = names[li], f"browse/{lang}/{kind}-{name_slug}.html"
+                index += f'<li><a href="{lang}/{kind}-{name_slug}.html">{html.escape(name)}</a> ({len(items)})</li>'
+                if kind == "book":
+                    items = sorted(items, key=lambda it: min((r[1], r[2]) for r in it["r"] if r[0] == ident))
+                body = f'<h1>{html.escape(name)}</h1><p><a href="../../index.html#lang={lang}&amp;{query}">{w["search"]}</a></p>'
+                for source, label in w["kinds"].items():
+                    part = [it for it in items if it["s"] == source]
+                    if part:
+                        body += f'<h2>{label} ({len(part)})</h2><ol class="items">' + "".join(
+                            f'<li><div class="kind">{f"{max(1, round(it["n"] / 60))} " + ("min" if lang == "en" else "хв") if it["n"] else ""}</div>'
+                            f'<div class="main"><a class="t" href="{html.escape(href(it))}">{html.escape(it["t"])}</a></div></li>' for it in part) + "</ol>"
+                body += f'<p><a href="../{"index" if lang == "en" else "uk"}.html">{w["all"]}</a></p>'
+                twin = f"browse/{other}/{kind}-{name_slug}.html" if listed[other, kind, ident] else ""
+                paths.append(page(lang, f"{name} | {w['name']}", f"{name}. {w['desc']}", body, path, twin))
+            index += "</ul>"
+        paths.append(page(lang, f"{w['h1']} | {w['name']}", w["desc"], index, "browse/index.html" if lang == "en" else "browse/uk.html",
+                          "browse/uk.html" if lang == "en" else "browse/index.html"))
+    (SITE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
+        f"<url><loc>{URL}{'' if p == 'index.html' else p}</loc><lastmod>{lib['updated'][:10]}</lastmod></url>\n" for p in paths) + "</urlset>\n", encoding="utf-8")
+    print(f"{len(paths)} pages from {n_books} Bible books and {sum(map(len, groups.values())) - n_books} other lists")
+
+
+def href(it):
+    return build.link({"url": it.get("u"), "src": build.SOURCES[it["s"]], "id": it["i"], "short": it.get("k")})
+
+
+if __name__ == "__main__":
+    main()
