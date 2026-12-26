@@ -22,7 +22,7 @@ class Merge(unittest.TestCase):
         return [i["id"] for i in self.items]
 
     def test_new_and_renamed_videos(self):
-        update.merge_youtube(self.items, "en", {"v1": {"t": "Grace upon Grace (John 1:16)", "approx": "2026-02"}, "v3": {"t": "New", "date": "2026-12-26", "sec": 9}}, complete=False)
+        update.merge_youtube(self.items, "en", {"v1": {"t": "Grace upon Grace (John 1:16)", "approx": "2026-02"}, "v3": {"t": "New", "approx": "2026-12-26", "sec": 9}}, complete=False)
         self.assertEqual(self.items[0]["t"], "Grace upon Grace (John 1:16)")
         self.assertEqual(self.items[0]["date"], "2026-03")
         self.assertEqual(self.ids(), ["v1", "v2", "s1", "s2", "v3"])
@@ -48,6 +48,14 @@ class Merge(unittest.TestCase):
         update.merge_podcast(self.items, feed)
         self.assertEqual(len(self.items), count)
         self.assertEqual(self.items[-1]["t"], "Hope Renamed")
+
+    def test_newest_episodes_survive_a_late_feed(self):
+        self.items = [{"id": f"p{n}", "src": "pod", "t": f"Episode {n}", "date": "2026-01-01", "sec": 1, "guid": f"g{n}"} for n in range(100)]
+        self.items += [{"id": "new", "src": "pod", "t": "Today", "date": "2026-12-26", "sec": 1}, {"id": "old", "src": "pod", "t": "Taken down", "date": "2026-02-01", "sec": 1}]
+        feed = [{"guid": f"g{n}", "t": f"Episode {n}", "date": "2026-12-24" if n == 0 else "2026-01-01", "sec": 1, "url": ""} for n in range(100)]
+        update.merge_podcast(self.items, feed)
+        self.assertIn("new", self.ids())
+        self.assertNotIn("old", self.ids())
 
 
 if __name__ == "__main__":
