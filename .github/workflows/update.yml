@@ -1,0 +1,66 @@
+name: Update and publish
+
+on:
+  schedule:
+    - cron: "37 5 * * 1-6"   # every day, newest items
+    - cron: "37 5 * * 0"     # Sundays, everything
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Reread every video, episode and playlist
+        type: boolean
+        default: false
+      publish:
+        description: Publish the website afterwards
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: library
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m unittest discover tests
+      - name: Look for new videos and episodes
+        if: github.event_name != 'push'
+        run: |
+          pip install --quiet --upgrade yt-dlp
+          python scripts/update.py ${{ (inputs.full || github.event.schedule == '37 5 * * 0') && '--full' || '' }}
+      - run: python scripts/pages.py
+      - name: Save the updated lists
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -m "Update the lists ($(date -u +%F))" && git pull --rebase && git push)
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'workflow_dispatch' || inputs.publish
+        with:
+          path: site
+
+  publish:
+    needs: build
+    if: github.event_name != 'workflow_dispatch' || inputs.publish
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
