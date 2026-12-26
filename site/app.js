@@ -11,7 +11,7 @@ const T = {
     startH: "New to the faith?", start: n => `Start with ${n} videos on the gospel, prayer and the Bible`,
     count: n => `${n.toLocaleString("en")} ${n === 1 ? "result" : "results"}`, newest: "Newest first", all: n => `All ${n.toLocaleString("en")}, newest first`,
     sort: "Order", sorts: { best: "Best match", bible: "Bible order", new: "Newest", old: "Oldest" },
-    more: n => `Show ${n} more`, clear: "Clear all", remove: "Remove", time: (h, m) => [h && `${h} h`, (m || !h) && `${m} min`].filter(Boolean).join(" "), brief: "under 3 min", onYt: "Also on YouTube",
+    more: n => `Show ${n} more`, clear: "Clear all", remove: "Remove", time: (h, m) => [h && `${h} h`, (m || !h) && `${m} min`].filter(Boolean).join(" "), brief: "under 3 min", open: ["Watch", "Listen"], onYt: "Also on YouTube",
     none: "Nothing matches all of these. Try fewer words, remove a filter, or tick another source above.",
     load: "Loading the library", fail: "The list didn't load. Check your connection and reload the page.",
     aboutH: "About this library", about1: "This library lists every public video on Reformed Explainer and Реформований пояснювач and every episode of the Reformed Thinking podcast. It checks for new ones every day.",
@@ -28,7 +28,7 @@ const T = {
     startH: "Робиш перші кроки у вірі?", start: n => `Почни з ${n} відео про Євангеліє, молитву та Біблію`,
     count: n => `${n.toLocaleString("uk")} ${plural(n, "результат", "результати", "результатів")}`, all: n => `Усі ${n.toLocaleString("uk")}, спочатку нові`,
     sort: "Порядок", sorts: { best: "Найкращий збіг", bible: "Як у Біблії", new: "Спочатку нові", old: "Спочатку старі" },
-    more: n => `Показати ще ${n}`, clear: "Очистити все", remove: "Прибрати", time: (h, m) => [h && `${h} год`, (m || !h) && `${m} хв`].filter(Boolean).join(" "), brief: "до 3 хв", onYt: "Є також на YouTube",
+    more: n => `Показати ще ${n}`, clear: "Очистити все", remove: "Прибрати", time: (h, m) => [h && `${h} год`, (m || !h) && `${m} хв`].filter(Boolean).join(" "), brief: "до 3 хв", open: ["Дивитися", "Слухати"], onYt: "Є також на YouTube",
     none: "За цими умовами нічого немає. Спробуй менше слів, прибери фільтр або познач ще одне джерело вгорі.",
     load: "Бібліотека завантажується", fail: "Список не завантажився. Перевір з'єднання й онови сторінку.",
     aboutH: "Про бібліотеку", about1: "Тут зібрано всі відкриті відео каналів Reformed Explainer і «Реформований пояснювач» та всі випуски подкасту Reformed Thinking. Нові додаються щодня.",
@@ -129,6 +129,15 @@ function writeHash(push) {
 const sources = () => state.src || (lang === "uk" ? [1] : [0, 2]);
 
 /* ---------- filtering ---------- */
+// A video and the podcast with the same title become one entry: a list of its versions, videos first.
+function fold(items) {
+  const entries = new Map();
+  for (const it of items) {
+    const k = it._of ?? it._i;
+    if (entries.has(k)) entries.get(k).push(it); else entries.set(k, [it]);
+  }
+  return [...entries.values()].map(e => e.sort((a, b) => a._i - b._i));
+}
 const narrowed = () => state.q.trim() || state.book || state.topic != null || state.author != null || state.series != null;
 function run() {
   const pq = parseQuery(state.q), on = new Set(sources()), bySrc = [0, 0, 0];
@@ -147,6 +156,7 @@ function run() {
   const fresh = (a, b) => (b[1].d > a[1].d) - (b[1].d < a[1].d) || a[1]._i - b[1]._i;
   const place = x => { const r = (x[1].r || []).find(r => !state.book || r[0] === state.book); return r ? r[0] * 1e6 + (r[1] || 0) * 1e3 + r[2] : 1e9; };
   hits.sort(mode === "best" ? (a, b) => b[0] - a[0] || fresh(a, b) : mode === "bible" ? (a, b) => place(a) - place(b) || fresh(a, b) : mode === "old" ? (a, b) => -fresh(a, b) : fresh);
+  hits = fold(hits.map(h => h[1]));
   return { bySrc, mode };
 }
 
@@ -165,28 +175,38 @@ function when(d) {
 const url = it => /^https:\/\//.test(it.u || "") ? it.u : (it.s === 2 ? "https://open.spotify.com/episode/" + it.i : "https://www.youtube.com/" + (it.k ? "shorts/" : "watch?v=") + it.i);
 function drawItems() {
   const t = T[lang], list = $(".items");
-  list.replaceChildren(...hits.slice(0, view).map(([, it]) => {
+  list.replaceChildren(...hits.slice(0, view).map(all => {
+    const it = all[0], many = all.length > 1;
     const names = (it.a || []).filter(a => ![...L.authors[a].slice(0, 2), ...L.authors[a][2].split(", ")].some(n => n && it.t.includes(n))).map(a => L.authors[a][li()]);
     const main = el("div", { className: "main" }, el("a", { className: "t", href: url(it), target: "_blank", rel: "noopener", textContent: it.t, lang: it.s === 1 ? "uk" : "en" }));
     const extra = [names.join(", ")].filter(Boolean);
-    if (extra.length || it.y) {
+    const onYt = !many && it.y;
+    if (extra.length || onYt) {
       const p = el("div", { className: "who" }, extra.join(""));
-      if (it.y) p.append(extra.length ? ". " : "", el("a", { href: "https://www.youtube.com/watch?v=" + it.y, target: "_blank", rel: "noopener", textContent: t.onYt }));
+      if (onYt) p.append(extra.length ? ". " : "", el("a", { href: "https://www.youtube.com/watch?v=" + it.y, target: "_blank", rel: "noopener", textContent: t.onYt }));
       main.append(p);
     }
-    const long = length(it);
+    const kinds = all.filter((x, n) => all.findIndex(y => y.s === x.s) === n);      // one label for each channel
+    if (many) main.append(el("div", { className: "versions" }, ...all.map(x => {
+      const a = el("a", { className: x.s === 2 ? "podcast" : "video", href: url(x), target: "_blank", rel: "noopener" }, icon(x.s), t.open[x.s === 2 ? 1 : 0] + " ", el("b", { textContent: length(x) }));
+      a.setAttribute("aria-label", `${a.textContent}: ${x.t}`);
+      return a;
+    })));
     return el("li", {}, el("div", { className: "meta" },
-      el("span", { className: "kind " + (it.s === 2 ? "podcast" : "video") }, icon(it.s), it.k ? t.short : t.kind[it.s]),
-      long ? el("b", { className: "long", textContent: long }) : null,
-      el("span", { className: "from", textContent: CHANNELS[it.s], lang: it.s === 1 ? "uk" : "en" }), el("span", { className: "when", textContent: when(it.d) })), main);
+      ...kinds.map(x => el("span", { className: "kind " + (x.s === 2 ? "podcast" : "video") }, icon(x.s), x.k ? t.short : t.kind[x.s])),
+      many ? null : el("b", { className: "long", textContent: length(it) }),
+      el("span", { className: "from", textContent: kinds.map(x => CHANNELS[x.s]).join(" + "), lang: it.s === 1 ? "uk" : "en" }), el("span", { className: "when", textContent: when(it.d) })), main);
   }));
   const left = hits.length - view, more = $(".more");
   more.hidden = left <= 0;
   more.textContent = t.more(Math.min(40, left));
 }
 function facetCounts(key) {
-  const on = new Set(sources()), c = {};
-  for (const it of L.items) if (on.has(it.s)) for (const x of key === "r" ? new Set((it.r || []).map(r => r[0])) : it[key] || []) c[x] = (c[x] || 0) + 1;
+  const on = new Set(sources()), c = {}, seen = new Set();
+  for (const it of L.items) if (on.has(it.s)) for (const x of key === "r" ? new Set((it.r || []).map(r => r[0])) : it[key] || []) {
+    const once = (it._of ?? it._i) + "/" + x;
+    if (!seen.has(once)) { seen.add(once); c[x] = (c[x] || 0) + 1; }
+  }
   return c;
 }
 function spines(from, to, counts, label) {
@@ -218,7 +238,11 @@ function drawPanel() {
     panel.append(el("div", { className: "shelfrow" }, spines(1, 39, c, t.ot)), el("div", { className: "shelfrow" }, spines(40, 66, c, t.nt), start));
     if (state.book) {
       const on = new Set(sources()), chs = {};
-      for (const it of L.items) if (on.has(it.s)) for (const ch of new Set((it.r || []).filter(r => r[0] === state.book && r[1]).map(r => r[1]))) chs[ch] = (chs[ch] || 0) + 1;
+      const seen = new Set();
+      for (const it of L.items) if (on.has(it.s)) for (const ch of new Set((it.r || []).filter(r => r[0] === state.book && r[1]).map(r => r[1]))) {
+        const once = (it._of ?? it._i) + "/" + ch;
+        if (!seen.has(once)) { seen.add(once); chs[ch] = (chs[ch] || 0) + 1; }
+      }
       const keys = Object.keys(chs).map(Number);
       if (keys.length > 1) {
         const row = el("div", { className: "chapters" }, el("span", { textContent: t.chapters(L.books[state.book - 1][li()]) }));
@@ -292,6 +316,7 @@ function start(data) {
   L.authorSlugs = L.authors.map(a => [norm(a[0]).replace(/ /g, "-")]);
   const names = Object.keys(L.names).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
   REF = new RegExp(`(^|[^\\p{L}\\p{N}])(${names})(?![\\p{L}])\\.?(?:\\s*(\\d{1,3})(?:\\s*[:.]\\s*(\\d{1,3}))?(?:\\s*[-–—]\\s*(\\d{1,3})(?:\\s*:\\s*(\\d{1,3}))?)?)?`, "giu");
+  L.items.forEach((it, i) => { for (const n of it.w || []) L.items[n]._of = i; });
   L.items.forEach((it, i) => {
     it._i = i; it._t = ` ${norm(it.t + " " + (it.x || ""))} `;
     it._m = ` ${norm([...(it.a || []).flatMap(a => L.authors[a]), ...(it.c || []).flatMap(c => L.topics[c].slice(1)), ...(it.b || []).flatMap(b => L.series[b].slice(1, 3)), ...(it.r || []).flatMap(r => L.books[r[0] - 1])].join(" "))} `;

@@ -112,6 +112,13 @@ h1 { font: 700 clamp(31px, 5vw, 52px)/1.08 var(--serif); max-width: 19ch; margin
 .items a.t { font: 560 19px/1.32 var(--serif); word-spacing: .05em; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
 .items a.t:hover { color: var(--link); text-decoration: underline; }
 .items .who { font-size: 15px; color: var(--soft); }
+.items .versions { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 9px; }
+.items .versions a { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 4px 14px; border: 2px solid; border-radius: 4px; font-size: 16px; text-decoration: none; }
+.items .versions .video { color: var(--mark-video); }
+.items .versions .podcast { color: var(--mark-podcast); }
+.items .versions svg { width: 14px; height: 14px; fill: currentColor; }
+.items .versions b { font-weight: 600; }
+.items .versions a:hover { text-decoration: underline; }
 .items .when { color: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .none { padding: 26px 0; max-width: 60ch; }
 .more { margin-top: 22px; height: 50px; padding: 0 26px; border: 2px solid var(--board); background: none; border-radius: 4px; font-weight: 600; }
