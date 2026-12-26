@@ -4,321 +4,367 @@
   "en": "Charles Spurgeon",
   "uk": "Чарльз Сперджен",
   "en_match": "Spurgeon",
-  "uk_match": "Сперджен"
+  "uk_match": "Сперджен",
+  "also": "Спурджен, Сперджон"
  },
  {
   "id": "edwards",
   "en": "Jonathan Edwards",
   "uk": "Джонатан Едвардс",
   "en_match": "Jonathan Edwards|Johnathan Edwards",
-  "uk_match": "Едвардс"
+  "uk_match": "Едвардс",
+  "also": "Едвардз"
  },
  {
   "id": "piper",
   "en": "John Piper",
   "uk": "Джон Пайпер",
   "en_match": "Piper",
-  "uk_match": "Пайпер"
+  "uk_match": "Пайпер",
+  "also": ""
  },
  {
   "id": "calvin",
   "en": "John Calvin",
   "uk": "Жан Кальвін",
   "en_match": "John Calvin",
-  "uk_match": "Кальвін"
+  "uk_match": "Кальвін",
+  "also": "Джон Кальвін"
  },
  {
   "id": "owen",
   "en": "John Owen",
   "uk": "Джон Оуен",
   "en_match": "John Owen",
-  "uk_match": "Оуен"
+  "uk_match": "Оуен",
+  "also": ""
  },
  {
   "id": "lewis",
   "en": "C. S. Lewis",
   "uk": "К. С. Льюїс",
   "en_match": "C\\. ?S\\.? Lewis",
-  "uk_match": "Льюїс"
+  "uk_match": "Льюїс",
+  "also": "К. С. Люїс"
  },
  {
   "id": "henry",
   "en": "Matthew Henry",
   "uk": "Метью Генрі",
   "en_match": "Matthew Henry",
-  "uk_match": "Мет+ью Генрі"
+  "uk_match": "Мет+ью Генрі",
+  "also": "Меттью Генрі"
  },
  {
   "id": "poole",
   "en": "Matthew Poole",
   "uk": "Метью Пул",
   "en_match": "Matthew Poole",
-  "uk_match": "Мет+ью Пул"
+  "uk_match": "Мет+ью Пул",
+  "also": ""
  },
  {
   "id": "hodge",
   "en": "Charles Hodge",
   "uk": "Чарльз Годж",
   "en_match": "Charles Hodge",
-  "uk_match": "Чарльз Ходж|Чарльз Годж"
+  "uk_match": "Чарльз Ходж|Чарльз Годж",
+  "also": "Чарльз Ходж"
  },
  {
   "id": "foxe",
   "en": "John Foxe",
   "uk": "Джон Фокс",
   "en_match": "John Foxe",
-  "uk_match": "Джон Фокс"
+  "uk_match": "Джон Фокс",
+  "also": ""
  },
  {
   "id": "schreiner",
   "en": "Thomas R. Schreiner",
   "uk": "Томас Р. Шрайнер",
   "en_match": "Schreiner",
-  "uk_match": "Шрайнер"
+  "uk_match": "Шрайнер",
+  "also": ""
  },
  {
   "id": "ryle",
   "en": "J. C. Ryle",
   "uk": "Дж. К. Райл",
   "en_match": "Ryle|^Practical Religion",
-  "uk_match": "Райл"
+  "uk_match": "Райл",
+  "also": ""
  },
  {
   "id": "bruce",
   "en": "F. F. Bruce",
   "uk": "Ф. Ф. Брюс",
   "en_match": "F\\. ?F\\. Bruce",
-  "uk_match": "Ф\\. ?Ф\\. Брюс"
+  "uk_match": "Ф\\. ?Ф\\. Брюс",
+  "also": ""
  },
  {
   "id": "simeon",
   "en": "Charles Simeon",
   "uk": "Чарльз Сімеон",
   "en_match": "Charles Simeon",
-  "uk_match": "С[іи]меон"
+  "uk_match": "С[іи]меон",
+  "also": "Чарльз Симеон"
  },
  {
   "id": "augustine",
   "en": "Augustine",
   "uk": "Августин",
   "en_match": "Augustine",
-  "uk_match": "Августин"
+  "uk_match": "Августин",
+  "also": "Святий Августин, Saint Augustine"
  },
  {
   "id": "bunyan",
   "en": "John Bunyan",
   "uk": "Джон Баньян",
   "en_match": "Bunyan",
-  "uk_match": "Баньян|Буньян"
+  "uk_match": "Баньян|Буньян",
+  "also": "Джон Буньян, Беньян"
  },
  {
   "id": "macarthur",
   "en": "John MacArthur",
   "uk": "Джон Макартур",
   "en_match": "John (F\\. )?MacArthur",
-  "uk_match": "Макартур"
+  "uk_match": "Макартур",
+  "also": "Мак-Артур"
  },
  {
   "id": "perkins",
   "en": "William Perkins",
   "uk": "Вільям Перкінс",
   "en_match": "William Perkins",
-  "uk_match": "Перкінс"
+  "uk_match": "Перкінс",
+  "also": ""
  },
  {
   "id": "sproul",
   "en": "R. C. Sproul",
   "uk": "Р. Ч. Спроул",
   "en_match": "Sproul",
-  "uk_match": "Спроул"
+  "uk_match": "Спроул",
+  "also": "Р. К. Спроул, Спраул"
  },
  {
   "id": "enns",
   "en": "Paul Enns",
   "uk": "Пол Еннс",
   "en_match": "Paul Enns",
-  "uk_match": "Еннс"
+  "uk_match": "Еннс",
+  "also": ""
  },
  {
   "id": "erickson",
   "en": "Millard J. Erickson",
   "uk": "Міллард Дж. Еріксон",
   "en_match": "Erickson",
-  "uk_match": "Еріксон"
+  "uk_match": "Еріксон",
+  "also": ""
  },
  {
   "id": "waltke",
   "en": "Bruce K. Waltke",
   "uk": "Брюс К. Волтке",
   "en_match": "Waltke",
-  "uk_match": "[УВ]олтке"
+  "uk_match": "[УВ]олтке",
+  "also": "Уолтке"
  },
  {
   "id": "keil",
   "en": "Keil & Delitzsch",
   "uk": "Кейль і Деліч",
   "en_match": "Keil",
-  "uk_match": "К[ае]й?л?ь? (і|та) Деліч|Франц Деліч|Фрідріх Ка?е?йл"
+  "uk_match": "К[ае]й?л?ь? (і|та) Деліч|Франц Деліч|Фрідріх Ка?е?йл",
+  "also": ""
  },
  {
   "id": "lange",
   "en": "John Peter Lange",
   "uk": "Йоганн Петер Ланге",
   "en_match": "Lange|Fay",
-  "uk_match": "Ланге"
+  "uk_match": "Ланге",
+  "also": ""
  },
  {
   "id": "lenski",
   "en": "R. C. H. Lenski",
   "uk": "Р. К. Г. Ленскі",
   "en_match": "Lenski",
-  "uk_match": "Ленскі"
+  "uk_match": "Ленскі",
+  "also": ""
  },
  {
   "id": "jfb",
   "en": "Jamieson, Fausset & Brown",
   "uk": "Джеймісон, Фоссет і Браун",
   "en_match": "David Brown|Fausset",
-  "uk_match": "Девід Браун"
+  "uk_match": "Девід Браун",
+  "also": ""
  },
  {
   "id": "walvoord",
   "en": "Walvoord & Zuck",
   "uk": "Волворд і Зак",
   "en_match": "Walvoord",
-  "uk_match": "Волв[оу]рд"
+  "uk_match": "Волв[оу]рд",
+  "also": ""
  },
  {
   "id": "wiersbe",
   "en": "Warren W. Wiersbe",
   "uk": "Воррен В. Вірсбі",
   "en_match": "Wiersbe",
-  "uk_match": "Вірсбі"
+  "uk_match": "Вірсбі",
+  "also": "Вірсбе"
  },
  {
   "id": "barry",
   "en": "John D. Barry",
   "uk": "Джон Д. Беррі",
   "en_match": "John D\\. Barry",
-  "uk_match": "Джон Д\\. Б[ае]ррі"
+  "uk_match": "Джон Д\\. Б[ае]ррі",
+  "also": "Баррі"
  },
  {
   "id": "barton",
   "en": "Bruce B. Barton",
   "uk": "Брюс Б. Бартон",
   "en_match": "Barton",
-  "uk_match": "Бартон"
+  "uk_match": "Бартон",
+  "also": ""
  },
  {
   "id": "morris",
   "en": "Leon Morris",
   "uk": "Леон Морріс",
   "en_match": "Leon Morris",
-  "uk_match": "Леон Морріс"
+  "uk_match": "Леон Морріс",
+  "also": ""
  },
  {
   "id": "mounce",
   "en": "Robert H. Mounce",
   "uk": "Роберт Г. Маунс",
   "en_match": "Mounce",
-  "uk_match": "Маунс"
+  "uk_match": "Маунс",
+  "also": ""
  },
  {
   "id": "silva",
   "en": "Moisés Silva",
   "uk": "Моїсес Сілва",
   "en_match": "Mois[eé]s Silva",
-  "uk_match": "Сілва"
+  "uk_match": "Сілва",
+  "also": ""
  },
  {
   "id": "carson",
   "en": "D. A. Carson",
   "uk": "Д. А. Карсон",
   "en_match": "D\\. ?A\\. Carson",
-  "uk_match": "Д\\. ?А\\. Карсон"
+  "uk_match": "Д\\. ?А\\. Карсон",
+  "also": ""
  },
  {
   "id": "vincent",
   "en": "Marvin R. Vincent",
   "uk": "Марвін Р. Вінсент",
   "en_match": "Marvin R\\. Vincent",
-  "uk_match": "Вінсент"
+  "uk_match": "Вінсент",
+  "also": ""
  },
  {
   "id": "mathis",
   "en": "David Mathis",
   "uk": "Девід Матіс",
   "en_match": "Mathis",
-  "uk_match": "Метіс|Матіс"
+  "uk_match": "Метіс|Матіс",
+  "also": "Метіс"
  },
  {
   "id": "tatlock",
   "en": "Mark Tatlock & Chris Burnett",
   "uk": "Марк Татлок і Кріс Бернетт",
   "en_match": "Tatlock",
-  "uk_match": "Татлок"
+  "uk_match": "Татлок",
+  "also": ""
  },
  {
   "id": "vlach",
   "en": "Michael Vlach & Jesse Johnson",
   "uk": "Майкл Влах і Джессі Джонсон",
   "en_match": "Vlach|Jesse Johnson",
-  "uk_match": "Влах"
+  "uk_match": "Влах",
+  "also": ""
  },
  {
   "id": "broger",
   "en": "John C. Broger",
   "uk": "Джон К. Брогер",
   "en_match": "Broger",
-  "uk_match": "Брогер"
+  "uk_match": "Брогер",
+  "also": "Brogger"
  },
  {
   "id": "klein",
   "en": "Klein, Blomberg & Hubbard",
   "uk": "Кляйн, Бломберг і Габбард",
   "en_match": "Blomberg",
-  "uk_match": "Кляйн"
+  "uk_match": "Кляйн",
+  "also": ""
  },
  {
   "id": "marshall",
   "en": "Colin Marshall",
   "uk": "Колін Маршалл",
   "en_match": "Colin Marshall",
-  "uk_match": "Колін Маршалл"
+  "uk_match": "Колін Маршалл",
+  "also": ""
  },
  {
   "id": "prayer",
   "en": "Jeremy Prayer",
   "uk": "Джеремі Прейєр",
   "en_match": "Jeremy Prayer",
-  "uk_match": "Джеремі Прейєр"
+  "uk_match": "Джеремі Прейєр",
+  "also": ""
  },
  {
   "id": "thrasher",
   "en": "Bill Thrasher",
   "uk": "Білл Трешер",
   "en_match": "Thrasher",
-  "uk_match": "Трешер"
+  "uk_match": "Трешер",
+  "also": ""
  },
  {
   "id": "fee",
   "en": "Gordon D. Fee",
   "uk": "Ґордон Д. Фі",
   "en_match": "Gordon D\\. Fee",
-  "uk_match": "Ґ?Г?ордон Д\\. Фі"
+  "uk_match": "Ґ?Г?ордон Д\\. Фі",
+  "also": ""
  },
  {
   "id": "luther",
   "en": "Martin Luther",
   "uk": "Мартін Лютер",
   "en_match": "Martin Luther",
-  "uk_match": "Мартін Лютер"
+  "uk_match": "Мартін Лютер",
+  "also": ""
  },
  {
   "id": "chrysostom",
   "en": "John Chrysostom",
   "uk": "Іван Золотоуст",
   "en_match": "Chrysostom",
-  "uk_match": "Золотоуст"
+  "uk_match": "Золотоуст",
+  "also": "Іоанн Золотоуст"
  }
 ]
