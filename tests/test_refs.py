@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -15,7 +16,8 @@ class Refs(unittest.TestCase):
         "The Fool Said in His Heart (Psalm 14) | Charles Spurgeon": [[19, 14, 0, 0]],
         "Нагодування п’яти тисяч (Івана 5–6) | Д. А. Карсон": [[43, 5, 0, 0], [43, 6, 0, 0]],
         "God Is Love (1 John 4:8)": [[62, 4, 8, 8]],
-        "Begotten, Not Made (John 1:24–2:3)": [[43, 1, 24, 999]],
+        "Begotten, Not Made (John 1:24–2:3)": [[43, 1, 24, 999], [43, 2, 1, 3]],
+        "Sin’s Spread (Genesis 3:1–5:2)": [[1, 3, 1, 999], [1, 4, 0, 0], [1, 5, 1, 2]],
         "Contend for the Faith (Jude 3)": [[65, 1, 3, 3]],
         "Hope and Holiness in Suffering (1 Peter)": [[60, 0, 0, 0]],
         "David and the Coming King (1–2 Samuel) | Thomas R. Schreiner": [[9, 0, 0, 0], [10, 0, 0, 0]],
@@ -27,6 +29,11 @@ class Refs(unittest.TestCase):
         for title, expected in self.CASES.items():
             with self.subTest(title):
                 self.assertEqual(find_refs(title), expected)
+
+    def test_the_same_examples_as_the_search_box(self):
+        for title, *places in json.loads((Path(__file__).parent / "refs.json").read_text(encoding="utf-8")):
+            with self.subTest(title):
+                self.assertEqual(find_refs(title), places)
 
     def test_playlists(self):
         for title, book in {"Genesis": 1, "Євангеліє від Івана": 43, "До филип’ян": 50, "1-ше до коринтян": 46,

@@ -14,7 +14,7 @@ const T = {
     read: "To read:", chap: ref => `${ref}, a short reading`, about: "everything on this chapter",
     more: n => `Show ${n} more`, clear: "Clear all", remove: "Remove", time: (h, m) => [h && `${h} h`, (m || !h) && `${m} min`].filter(Boolean).join(" "), brief: "under 3 min", open: ["Watch", "Listen"], onYt: "Also on YouTube",
     none: "Nothing matches all of these. Try fewer words, remove a filter, or tick another source above.",
-    load: "Loading the library", fail: "The list didn't load. Check your connection and reload the page.",
+    load: "Loading the library", fail: "The list didn't load. Check your connection and reload the page.", plain: "Until then, you can open the plain lists", plainAt: "browse/index.html",
     aboutH: "About this library", about1: "This library lists every video on Reformed Explainer and Реформований пояснювач and every episode of the Reformed Thinking podcast. Some of the videos are unlisted, so you will only find them here. It checks for new ones every day.",
     about2: "The videos and episodes are made with AI tools from Scripture, commentaries and Christian books. Use them with an open Bible and alongside your church.",
     linksH: "Links", links: [["Reformed Explainer on YouTube", "https://www.youtube.com/@reformedexplainer"], ["Реформований пояснювач on YouTube", "https://www.youtube.com/channel/UCKXaV8ULzpeEzRIT9ZKHymg"], ["Reformed Thinking on Spotify", "https://open.spotify.com/show/49UYop2J7Fdy6mzrbVuedX"], ["Plain lists by book, topic and author", "browse/index.html"], ["Download the whole list (spreadsheet)", "library.csv"], ["All my free pages", "https://eku279.github.io/#en"], ["Report a wrong link or label", REPO + "/issues/new"], ["Source code", REPO]],
@@ -32,7 +32,7 @@ const T = {
     read: "Почитати:", chap: ref => `${ref}, коротке читання`, about: "усе про цей розділ",
     more: n => `Показати ще ${n}`, clear: "Очистити все", remove: "Прибрати", time: (h, m) => [h && `${h} год`, (m || !h) && `${m} хв`].filter(Boolean).join(" "), brief: "до 3 хв", open: ["Дивитися", "Слухати"], onYt: "Є також на YouTube",
     none: "За цими умовами нічого немає. Спробуй менше слів, прибери фільтр або познач ще одне джерело вгорі.",
-    load: "Бібліотека завантажується", fail: "Список не завантажився. Перевір з'єднання й онови сторінку.",
+    load: "Бібліотека завантажується", fail: "Список не завантажився. Перевір з'єднання й онови сторінку.", plain: "А поки що можна відкрити прості списки", plainAt: "browse/uk.html",
     aboutH: "Про бібліотеку", about1: "Тут зібрано всі відео каналів Reformed Explainer і «Реформований пояснювач» та всі випуски подкасту Reformed Thinking. Частина відео доступна лише за посиланням, тому на самих каналах їх не видно. Нові додаються щодня.",
     about2: "Відео й випуски створено за допомогою ШІ на основі Писання, коментарів і християнських книг. Дивись і слухай їх із відкритою Біблією та разом зі своєю церквою.",
     linksH: "Посилання", links: [["«Реформований пояснювач» на YouTube", "https://www.youtube.com/channel/UCKXaV8ULzpeEzRIT9ZKHymg"], ["Reformed Explainer на YouTube", "https://www.youtube.com/@reformedexplainer"], ["Reformed Thinking у Spotify", "https://open.spotify.com/show/49UYop2J7Fdy6mzrbVuedX"], ["Прості списки за книгами, темами й авторами", "browse/uk.html"], ["Завантажити весь список (таблиця)", "library.csv"], ["Катехизиси українською", "https://eku279.github.io/catechism/"], ["Усі безкоштовні сторінки", "https://eku279.github.io/"], ["Повідомити про помилку", REPO + "/issues/new"], ["Код проєкту", REPO]],
@@ -63,6 +63,8 @@ function length(it) {
 let L, REF, state, lang, view = 40, hits = [];
 
 /* ---------- text matching ---------- */
+// tests/test_search.mjs runs this part, up to "address bar", with the examples in tests/refs.json.
+const refPattern = names => new RegExp(`(^|[^\\p{L}\\p{N}])(${Object.keys(names).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?![\\p{L}])\\.?(?:\\s*(\\d{1,3})(?:\\s*[:.]\\s*(\\d{1,3}))?(?:\\s*[-–—]\\s*(\\d{1,3})(?:\\s*:\\s*(\\d{1,3}))?)?)?`, "giu");
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u0305\u0307\u0309-\u036f\u0591-\u05c7]/g, "").normalize("NFC").replace(/['’ʼ`‘ʿʾ]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 const STOP = new Set("the a an of in on and to for is by with в у на і й та з із зі до про за що".split(" "));
 function stem(w) {
@@ -74,15 +76,18 @@ function parseQuery(q) {
   const refs = [];
   text = text.replace(REF, (all, pre, name, ch, v, to, toVerse) => {
     if (!ch && all.trim() !== text.trim()) return all;          // "john piper" is an author, "john" alone is the book
-    const c = +ch || 0, v1 = +v || 0, last = +to || 0;
-    refs.push([L.names[name], c, v1, !v1 ? 0 : toVerse ? 999 : Math.max(v1, last), !v1 && last > c ? last : c]);
+    let c = +ch || 0, v1 = +v || 0, last = +to || 0;
+    const book = L.names[name];
+    if (L.chapters[book - 1] === 1 && !v1 && (c > 1 || last)) [c, v1] = [1, c];     // "Jude 19" is a verse; "Jude 1" is the whole letter
+    refs.push([book, c, v1, !v1 ? 0 : toVerse ? 999 : Math.max(v1, last), !v1 && last > c ? last : c, v1 && toVerse && last > c ? [last, +toVerse] : null]);
     return pre + " ";
   });
   const words = norm(text).split(" ").filter(w => w && !STOP.has(w));
   return { refs, words };
 }
-function refHit(item, [b, ch, v, vEnd = v, chEnd = ch]) {
-  let best = 0;
+function refHit(item, [b, ch, v, vEnd = v, chEnd = ch, over]) {
+  // "John 3:36–4:5" goes on into the next chapter: over is [4, 5]
+  let best = over ? Math.max(refHit(item, [b, over[0], 1, over[1]]), over[0] > ch + 1 ? refHit(item, [b, ch + 1, 0, 0, over[0] - 1]) : 0) : 0;
   for (const [ib, ic, v1, v2] of item.r || []) {
     if (ib !== b) continue;
     if (!ch) best = Math.max(best, 5);
@@ -163,7 +168,8 @@ function run() {
 }
 
 const calm = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
-const toResults = () => $("#results").scrollIntoView({ block: "start", behavior: calm() });
+// The keyboard goes along, so that the next Tab leads into the results and not back to the list above.
+const toResults = () => { $("#results").scrollIntoView({ block: "start", behavior: calm() }); $("#count").focus({ preventScroll: true }); };
 
 /* ---------- drawing ---------- */
 const li = () => (lang === "uk" ? 1 : 0);
@@ -221,7 +227,7 @@ function spines(from, to, counts, label) {
     b.style.setProperty("--h", Math.sqrt(c) / top); b.style.setProperty("--cloth", `var(--${cloth(n)})`);
     b.setAttribute("aria-pressed", state.book === n); b.setAttribute("aria-label", `${name}, ${c}`);
     b.dataset.key = "book" + n;
-    b.onclick = () => { set({ book: state.book === n ? 0 : n, ch: 0 }); $(".chapters")?.scrollIntoView({ block: "nearest", behavior: calm() }); };
+    b.onclick = e => { set({ book: state.book === n ? 0 : n, ch: 0 }); $(".chapters")?.scrollIntoView({ block: "nearest", behavior: calm() }); if (!e.detail && state.book === n) $(".chapters button")?.focus({ preventScroll: true }); };   // detail 0: opened with a key
     shelf.append(b);
   }
   return shelf;
@@ -329,16 +335,17 @@ function set(change, panel = true, push = true) { Object.assign(state, change); 
 function start(data) {
   L = data;
   L.authorSlugs = L.authors.map(a => [norm(a[0]).replace(/ /g, "-")]);
-  const names = Object.keys(L.names).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-  REF = new RegExp(`(^|[^\\p{L}\\p{N}])(${names})(?![\\p{L}])\\.?(?:\\s*(\\d{1,3})(?:\\s*[:.]\\s*(\\d{1,3}))?(?:\\s*[-–—]\\s*(\\d{1,3})(?:\\s*:\\s*(\\d{1,3}))?)?)?`, "giu");
+  REF = refPattern(L.names);
   L.items.forEach((it, i) => { for (const n of it.w || []) L.items[n]._of = i; });
   L.items.forEach((it, i) => {
     it._i = i; it._t = ` ${norm(it.t + " " + (it.x || ""))} `;
     it._m = ` ${norm([...(it.a || []).flatMap(a => L.authors[a]), ...(it.c || []).flatMap(c => L.topics[c].slice(1)), ...(it.b || []).flatMap(b => L.series[b].slice(1, 3)), ...(it.r || []).flatMap(r => L.books[r[0] - 1])].join(" "))} `;
   });
   readHash();
-  if (!state.q) state.q = $("#q").value;        // typed while the list was still loading
+  if ($("#q").value) state.q = $("#q").value;        // typed while the list was still loading
+  $(".meanwhile")?.remove();
   drawText(); draw();
+  if (asked) toResults();
   $(".tabs").addEventListener("keydown", e => {
     const all = Object.keys(T.en.tabs), now = all.indexOf(state.tab), to = { ArrowRight: now + 1, ArrowLeft: now + all.length - 1, Home: 0, End: all.length - 1 }[e.key];
     if (to === undefined) return;
@@ -346,12 +353,20 @@ function start(data) {
   });
   let timer;
   $("#q").addEventListener("input", e => { clearTimeout(timer); timer = setTimeout(() => set({ q: e.target.value }, false, !state.q), 120); });
-  $(".search").addEventListener("submit", e => { e.preventDefault(); clearTimeout(timer); set({ q: $("#q").value }, false, false); toResults(); $("#q").blur(); });
+  submit = () => { clearTimeout(timer); set({ q: $("#q").value }, false, false); toResults(); };
   $(".wipe").onclick = () => { set({ q: "" }, false); $("#q").focus(); };
   $("#sort").onchange = e => set({ sort: e.target.value }, false);
   $(".more").onclick = () => { const from = view; view += 40; drawItems(); $(".items").children[from]?.querySelector("a").focus({ preventScroll: true }); };
-  document.querySelectorAll(".lang button").forEach(b => { b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem("lang", lang); } catch {} drawText(); draw(); }; });
   addEventListener("hashchange", () => { readHash(); view = 40; drawText(); draw(); });
+}
+// These work before the list has arrived: a search that somebody sends then waits for it.
+let asked = false, submit = () => { asked = true; $("#q").blur(); };
+$(".search").addEventListener("submit", e => { e.preventDefault(); submit(); });
+document.querySelectorAll(".lang button").forEach(b => { b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem("lang", lang); } catch {} drawText(); L ? draw() : meanwhile(T[lang].load); }; });
+// While the list is on its way, or if it doesn't come: say so, and offer the plain lists.
+function meanwhile(text) {
+  $("#count").textContent = text; $(".meanwhile")?.remove();
+  $(".bar").after(el("p", { className: "meanwhile" }, el("a", { href: T[lang].plainAt, textContent: T[lang].plain })));
 }
 lang = "en";
 try { const s = localStorage.getItem("site-lang"); lang = (s && (s === "uk" ? "uk" : "en")) || localStorage.getItem("lang") || (/^(uk|ru)/.test(navigator.language) ? "uk" : "en"); } catch {}
@@ -359,6 +374,6 @@ if (!T[lang]) lang = "en";
 const wanted = new URLSearchParams(location.hash.slice(1)).get("lang");
 if (T[wanted]) lang = wanted;
 drawText();
-$("#count").textContent = T[lang].load;
+meanwhile(T[lang].load);
 if (window.LIBRARY) start(window.LIBRARY);
-else fetch("library.json").then(r => { if (!r.ok) throw r.status; return r.json(); }).then(start).catch(() => { $("#count").textContent = T[lang].fail; });
+else fetch("library.json").then(r => { if (!r.ok) throw r.status; return r.json(); }).then(start).catch(e => { console.error(e); if (!L) meanwhile(T[lang].fail); });

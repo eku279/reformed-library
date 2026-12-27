@@ -59,6 +59,11 @@ def find_refs(title):
         for ch in chapters:
             if [book, ch, verse, end] not in found:
                 found.append([book, ch, verse, end])
+        if verse and crosses and chapter < last <= CHAPTERS[book - 1]:    # "John 1:24–2:3" is also John 2:1–3
+            for ch in range(chapter + 1, last + 1):
+                rest = [book, ch, 1, int(m.group(5))] if ch == last else [book, ch, 0, 0]
+                if rest not in found:
+                    found.append(rest)
     if not found:                       # "(1 Peter)", "(1–2 Samuel)", "(John; 1–3 John)"
         for inside in re.findall(r"\(([^()]*)\)", text):
             for part in re.split(r"\s*[;,&]\s*", inside):

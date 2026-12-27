@@ -25,13 +25,15 @@ def slug(text):
 def page(lang, title, desc, body, path, other):
     w = WORDS[lang]
     up = "../" * path.count("/")
-    alt = f'<link rel="alternate" hreflang="{"uk" if lang == "en" else "en"}" href="{URL}{other}">' if other else ""
+    alt = "".join(f'<link rel="alternate" hreflang="{k}" href="{URL}{p}">' for k, p in ((lang, path), ("uk" if lang == "en" else "en", other))) if other else ""
+    share = "".join(f'<meta property="og:{k}" content="{html.escape(v)}">' for k, v in dict(type="website", url=URL + path, title=title, description=desc, locale="en_US" if lang == "en" else "uk_UA", image=URL + "share.png").items())
+    share += '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">'
     switch = f'<a href="{up}{other}">{w["other"]}</a>' if other else ""
     (SITE / path).parent.mkdir(parents=True, exist_ok=True)
     (SITE / path).write_text(f"""<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
-<link rel="canonical" href="{URL}{path}">{alt}<link rel="stylesheet" href="{up}style.css"></head>
+<link rel="canonical" href="{URL}{path}">{alt}{share}<link rel="stylesheet" href="{up}style.css"></head>
 <body class="plain"><header class="wrap"><div class="top"><a class="name" href="{up}index.html#lang={lang}">{w["name"]}</a>{switch}</div></header>
 <main class="wrap">{body}</main>
 <footer><div class="wrap"></div></footer><script src="/next.js" data-page="library" defer></script></body></html>
@@ -54,6 +56,7 @@ def to_read(lib, lang, kind, ident, names):
 def main():
     lib = build.main()
     paths = ["index.html"]
+    newest = {}     # the day of the newest item in each list, for the sitemap
     n_books = len(lib["books"])
     author_slug = [re.sub(r" +", "-", re.sub(r"[^\w]+", " ", a[0].lower().replace("é", "e").replace("'", "")).strip()) for a in lib["authors"]]
     groups = {
@@ -91,12 +94,13 @@ def main():
                             f'<div class="main"><a class="t" href="{html.escape(href(it))}">{html.escape(it["t"])}</a></div></li>' for it in part) + "</ol>"
                 body += f'<p><a href="../{"index" if lang == "en" else "uk"}.html">{w["all"]}</a></p>'
                 twin = f"browse/{other}/{kind}-{name_slug}.html" if listed[other, kind, ident] else ""
+                newest[path] = max((it["d"] for it in items if len(it.get("d") or "") == 10), default="")
                 paths.append(page(lang, f"{name} | {w['name']}", f"{name}. {w['desc']}", body, path, twin))
             index += "</ul>"
         paths.append(page(lang, f"{w['h1']} | {w['name']}", w["desc"], index, "browse/index.html" if lang == "en" else "browse/uk.html",
                           "browse/uk.html" if lang == "en" else "browse/index.html"))
     (SITE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
-        f"<url><loc>{URL}{'' if p == 'index.html' else p}</loc><lastmod>{lib['updated'][:10]}</lastmod></url>\n" for p in paths) + "</urlset>\n", encoding="utf-8")
+        f"<url><loc>{URL}{'' if p == 'index.html' else p}</loc>{f'<lastmod>{day}</lastmod>' if day else ''}</url>\n" for p in paths for day in [newest.get(p, lib['updated'][:10])]) + "</urlset>\n", encoding="utf-8")
     print(f"{len(paths)} pages from {n_books} Bible books and {sum(map(len, groups.values())) - n_books} other lists")
 
 

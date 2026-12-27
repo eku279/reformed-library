@@ -20,7 +20,7 @@ The lists are plain text files in `taxonomy/`:
 | `series.json` | Books explained chapter by chapter |
 | `unsorted.json` | Playlists too small to need a topic or series |
 
-After a change, run `python -m unittest discover tests` and `python scripts/build.py`. The build prints any playlist that isn't sorted yet.
+After a change, run `python -m unittest discover tests`, `python scripts/pages.py` and `node --test tests/test_search.mjs`. The build prints any playlist that isn't sorted yet.
 
 Please don't edit `data/` by hand: the daily update writes it, and your change would be lost.
 
