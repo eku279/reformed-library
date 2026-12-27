@@ -1,6 +1,6 @@
 # Reformed Library · Реформатська бібліотека
 
-A free, searchable index of everything on three channels:
+A free, searchable index of everything on three channels. It belongs to [eku279.github.io](https://eku279.github.io/), a site of free Bible lessons, daily readings and practical help in Ukrainian and English ([code](https://github.com/eku279/eku279.github.io)):
 
 | Source | Language | Items on 26 Dec 2026 |
 |---|---|---|

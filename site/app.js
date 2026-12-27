@@ -11,6 +11,7 @@ const T = {
     startH: "New to the faith?", start: n => `Start with ${n} videos on the gospel, prayer and the Bible`,
     count: n => `${n.toLocaleString("en")} ${n === 1 ? "result" : "results"}`, newest: "Newest first", all: n => `All ${n.toLocaleString("en")}, newest first`,
     sort: "Order", sorts: { best: "Best match", bible: "Bible order", new: "Newest", old: "Oldest" },
+    read: "To read:", chap: ref => `${ref}, a short reading`, about: "everything on this chapter",
     more: n => `Show ${n} more`, clear: "Clear all", remove: "Remove", time: (h, m) => [h && `${h} h`, (m || !h) && `${m} min`].filter(Boolean).join(" "), brief: "under 3 min", open: ["Watch", "Listen"], onYt: "Also on YouTube",
     none: "Nothing matches all of these. Try fewer words, remove a filter, or tick another source above.",
     load: "Loading the library", fail: "The list didn't load. Check your connection and reload the page.",
@@ -28,6 +29,7 @@ const T = {
     startH: "Робиш перші кроки у вірі?", start: n => `Почни з ${n} відео про Євангеліє, молитву та Біблію`,
     count: n => `${n.toLocaleString("uk")} ${plural(n, "результат", "результати", "результатів")}`, all: n => `Усі ${n.toLocaleString("uk")}, спочатку нові`,
     sort: "Порядок", sorts: { best: "Найкращий збіг", bible: "Як у Біблії", new: "Спочатку нові", old: "Спочатку старі" },
+    read: "Почитати:", chap: ref => `${ref}, коротке читання`, about: "усе про цей розділ",
     more: n => `Показати ще ${n}`, clear: "Очистити все", remove: "Прибрати", time: (h, m) => [h && `${h} год`, (m || !h) && `${m} хв`].filter(Boolean).join(" "), brief: "до 3 хв", open: ["Дивитися", "Слухати"], onYt: "Є також на YouTube",
     none: "За цими умовами нічого немає. Спробуй менше слів, прибери фільтр або познач ще одне джерело вгорі.",
     load: "Бібліотека завантажується", fail: "Список не завантажився. Перевір з'єднання й онови сторінку.",
@@ -279,6 +281,18 @@ function drawChosen() {
   $(".chosen").replaceChildren(...chips);
   $(".chosen").hidden = !chips.length;
 }
+// Pages on eku279.github.io about the chosen chapter or topic (topics: taxonomy/site_pages.json).
+function drawRead() {
+  const t = T[lang], typed = state.book ? [] : parseQuery(state.q).refs, links = [];
+  const [book, ch] = state.book ? [state.book, state.ch] : typed.length === 1 ? typed[0] : [0, 0];
+  if (book) {
+    const names = L.books[book - 1], at = names[0].toLowerCase().replace(/ /g, "-") + "-" + (ch || 1), ref = `${names[li()].replace("Psalms", "Psalm").replace("Псалми", "Псалом")} ${ch || 1}`;
+    if (ch <= L.chapters[book - 1]) links.push([`/chapters/${at}/${lang === "uk" ? "" : "en/"}`, t.chap(ref)], [`/bible/#${at}`, t.about]);
+  }
+  if (state.topic != null) for (const p of L.pages[L.topics[state.topic][0]] || []) links.push([p[li()], p[2 + li()]]);
+  $(".read").replaceChildren(...(links.length ? [el("span", { textContent: t.read })] : []), ...links.map(([href, textContent]) => el("a", { href, textContent })));
+  $(".read").hidden = !links.length;
+}
 function drawText() {
   const t = T[lang];
   document.documentElement.lang = lang; document.title = t.title;
@@ -306,7 +320,7 @@ function draw(panel = true, push = false) {
   $("#count").textContent = narrowed() || !hits.length ? t.count(hits.length) : t.all(hits.length);
   $("#sort").replaceChildren(...Object.entries(t.sorts).filter(([k]) => k !== "best" || state.q.trim()).map(([k, name]) => el("option", { value: k, textContent: name, selected: k === mode })));
   $(".none").hidden = !!hits.length; $(".none").textContent = t.none;
-  drawChosen(); drawItems(); writeHash(push);
+  drawChosen(); drawRead(); drawItems(); writeHash(push);
 }
 // Back undoes one click, or a whole search, not each letter typed.
 function set(change, panel = true, push = true) { Object.assign(state, change); if (!("sort" in change)) state.sort = ""; view = 40; draw(panel, push); }

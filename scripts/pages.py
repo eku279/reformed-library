@@ -9,10 +9,12 @@ URL = "https://eku279.github.io/reformed-library/"
 WORDS = {
     "en": dict(name="Reformed Library", h1="Browse the library", desc="Reformed videos and podcast episodes by Bible book, topic, author and book, free.",
                book="Bible books", topic="Topics", author="Authors", series="Christian books", all="All lists",
-               search="Search this list", other="Українською", kinds={0: "Videos: Reformed Explainer", 2: "Podcast: Reformed Thinking"}, on="on"),
+               search="Search this list", other="Українською", kinds={0: "Videos: Reformed Explainer", 2: "Podcast: Reformed Thinking"}, on="on",
+               read="To read:", book_read="{}, chapter by chapter"),
     "uk": dict(name="Реформатська бібліотека", h1="Уся бібліотека списками", desc="Реформатські відео за книгою Біблії, темою, автором і книгою, безкоштовно.",
                book="Книги Біблії", topic="Теми", author="Автори", series="Християнські книги", all="Усі списки",
-               search="Шукати в цьому списку", other="In English", kinds={1: "Відео: Реформований пояснювач"}, on=""),
+               search="Шукати в цьому списку", other="In English", kinds={1: "Відео: Реформований пояснювач"}, on="",
+               read="Почитати:", book_read="{}, розділ за розділом"),
 }
 
 
@@ -31,9 +33,22 @@ def page(lang, title, desc, body, path, other):
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{URL}{path}">{alt}<link rel="stylesheet" href="{up}style.css"></head>
 <body class="plain"><header class="wrap"><div class="top"><a class="name" href="{up}index.html#lang={lang}">{w["name"]}</a>{switch}</div></header>
-<main class="wrap">{body}</main></body></html>
+<main class="wrap">{body}</main>
+<footer><div class="wrap"></div></footer><script src="/next.js" data-page="library" defer></script></body></html>
 """, encoding="utf-8")
     return path
+
+
+def to_read(lib, lang, kind, ident, names):
+    """Links to the pages of eku279.github.io about this Bible book or topic (topics: taxonomy/site_pages.json)."""
+    li = ("en", "uk").index(lang)
+    if kind == "book":
+        links = [(f"/chapters/{slug(names[0])}-1/{'en/' if lang == 'en' else ''}", WORDS[lang]["book_read"].format(names[li]))]
+    elif kind == "topic":
+        links = [(p[li], p[2 + li]) for p in lib["pages"].get(lib["topics"][ident][0], [])]
+    else:
+        links = []
+    return f'<p class="read"><span>{WORDS[lang]["read"]}</span>' + "".join(f'<a href="{u}">{html.escape(t)}</a>' for u, t in links) + "</p>" if links else ""
 
 
 def main():
@@ -67,7 +82,7 @@ def main():
                 index += f'<li><a href="{lang}/{kind}-{name_slug}.html">{html.escape(name)}</a> ({len(items)})</li>'
                 if kind == "book":
                     items = sorted(items, key=lambda it: min((r[1], r[2]) for r in it["r"] if r[0] == ident))
-                body = f'<h1>{html.escape(name)}</h1><p><a href="../../index.html#lang={lang}&amp;{query}">{w["search"]}</a></p>'
+                body = f'<h1>{html.escape(name)}</h1><p><a href="../../index.html#lang={lang}&amp;{query}">{w["search"]}</a></p>' + to_read(lib, lang, kind, ident, names)
                 for source, label in w["kinds"].items():
                     part = [it for it in items if it["s"] == source]
                     if part:

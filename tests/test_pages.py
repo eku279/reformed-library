@@ -3,7 +3,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from pages import length  # noqa: E402
+from pages import length, to_read  # noqa: E402
+import build  # noqa: E402
 
 
 class Length(unittest.TestCase):
@@ -13,6 +14,21 @@ class Length(unittest.TestCase):
 
     def test_shorts_have_no_exact_length(self):
         self.assertEqual((length({"n": 0, "k": 1}, "en"), length({"n": 0, "k": 1}, "uk"), length({"n": 0}, "en")), ("under 3 min", "до 3 хв", ""))
+
+
+class ToRead(unittest.TestCase):
+    topics = build.load(build.TAX / "topics.json")
+    pages = build.load(build.TAX / "site_pages.json")
+
+    def test_every_topic_with_pages_exists(self):
+        self.assertLessEqual(set(self.pages), {t["id"] for t in self.topics})
+
+    def test_every_book_has_its_chapters(self):
+        self.assertEqual((len(build.CHAPTERS), sum(build.CHAPTERS)), (66, 1189))
+
+    def test_a_book_leads_to_its_first_chapter(self):
+        self.assertIn('href="/chapters/1-john-1/en/"', to_read({}, "en", "book", 62, ["1 John", "1 Івана"]))
+        self.assertIn('href="/chapters/song-of-songs-1/"', to_read({}, "uk", "book", 22, ["Song of Songs", "Пісня над піснями"]))
 
 
 if __name__ == "__main__":

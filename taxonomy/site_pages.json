@@ -1,0 +1,77 @@
+{
+ "start": [
+  {"url": "/growing/", "uk": "Рости у Христі: 12 коротких уроків", "en": "Growing in Christ: 12 short lessons"},
+  {"url": "/start/", "uk": "З чого почати читати Біблію", "en": "Where to start reading the Bible"}
+ ],
+ "systematic": [
+  {"url": "/doctrines/", "uk": "У що вірять християни", "en": "What Christians believe"},
+  {"url": "/catechism/", "uk": "Катехизиси українською", "en": "Two Reformed catechisms", "url_en": "/catechism/en/"}
+ ],
+ "biblical": [
+  {"url": "/games/promise/", "uk": "Обіцяно і сповнено: гра", "en": "Promise and fulfilment: a game"},
+  {"url": "/chapters/", "uk": "Біблія, розділ за розділом", "en": "The Bible, chapter by chapter"}
+ ],
+ "god": [
+  {"url": "/topics/god/", "url_en": "/topics/god/en/", "uk": "Який Бог", "en": "What God is like"}
+ ],
+ "christ": [
+  {"url": "/topics/jesus/", "url_en": "/topics/jesus/en/", "uk": "Хто такий Ісус", "en": "Who Jesus is"}
+ ],
+ "providence": [
+  {"url": "/topics/providence/", "url_en": "/topics/providence/en/", "uk": "Божий план", "en": "God’s plan"}
+ ],
+ "history": [
+  {"url": "/games/tyndale/", "uk": "Контрабандисти Тіндейла: гра", "en": "Tyndale’s Smugglers: a game"}
+ ],
+ "counseling": [
+  {"url": "/counsel/", "uk": "Одягнути нове: 23 уроки", "en": "Put on the new: 23 lessons"}
+ ],
+ "sin": [
+  {"url": "/topics/sin/", "url_en": "/topics/sin/en/", "uk": "Гріх", "en": "Sin"}
+ ],
+ "suffering": [
+  {"url": "/topics/suffering/", "url_en": "/topics/suffering/en/", "uk": "Страждання", "en": "Suffering"},
+  {"url": "/koly/", "uk": "Коли болить", "en": "When it hurts", "url_en": "/koly/en/"}
+ ],
+ "prayer": [
+  {"url": "/topics/prayer/", "url_en": "/topics/prayer/en/", "uk": "Молитва", "en": "Prayer"}
+ ],
+ "discipleship": [
+  {"url": "/topics/growth/", "url_en": "/topics/growth/en/", "uk": "Зростання у Христі", "en": "Growing as a Christian"},
+  {"url": "/growing/", "uk": "Рости у Христі: 12 коротких уроків", "en": "Growing in Christ: 12 short lessons"}
+ ],
+ "family": [
+  {"url": "/topics/marriage/", "url_en": "/topics/marriage/en/", "uk": "Шлюб", "en": "Marriage"},
+  {"url": "/topics/children/", "url_en": "/topics/children/en/", "uk": "Діти", "en": "Children"}
+ ],
+ "leadership": [
+  {"url": "/topics/serving/", "url_en": "/topics/serving/en/", "uk": "Служіння в церкві", "en": "Serving in church"},
+  {"url": "/church/", "uk": "ШІ-помічник для церкви", "en": "AI helper for your church"}
+ ],
+ "preaching": [
+  {"url": "/workbook/", "uk": "Як читати уривок Біблії", "en": "How to read a Bible passage"},
+  {"url": "/interpreter/", "uk": "Помічник перекладача проповіді", "en": "Sermon interpreter’s helper"}
+ ],
+ "missions": [
+  {"url": "/topics/witness/", "url_en": "/topics/witness/en/", "uk": "Розповідати про Христа", "en": "Telling others about Christ"}
+ ],
+ "apologetics": [
+  {"url": "/apologetics/", "uk": "Готові відповісти", "en": "Ready to answer"},
+  {"url": "/pytannia/", "uk": "Розмова на кухні", "en": "Kitchen Talk"}
+ ],
+ "gifts": [
+  {"url": "/topics/spirit/", "url_en": "/topics/spirit/en/", "uk": "Святий Дух", "en": "The Holy Spirit"}
+ ],
+ "warfare": [
+  {"url": "/topics/temptation/", "url_en": "/topics/temptation/en/", "uk": "Спокуси й залежність", "en": "Temptation and addiction"},
+  {"url": "/games/holy-war/", "uk": "Духовна війна: гра", "en": "The Holy War: a game"}
+ ],
+ "hermeneutics": [
+  {"url": "/topics/bible/", "url_en": "/topics/bible/en/", "uk": "Біблія", "en": "The Bible"},
+  {"url": "/workbook/", "uk": "Як читати уривок Біблії", "en": "How to read a Bible passage"},
+  {"url": "/line/", "uk": "Залишайся на лінії", "en": "Stay on the line"}
+ ],
+ "ukraine": [
+  {"url": "/topics/war/", "url_en": "/topics/war/en/", "uk": "Війна", "en": "War"}
+ ]
+}

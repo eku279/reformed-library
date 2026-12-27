@@ -15,6 +15,8 @@ from refs import BOOKS, NAMES, ROOT, book_of_playlist, find_refs
 
 DATA, TAX, SITE = ROOT / "data", ROOT / "taxonomy", ROOT / "site"
 SOURCES = ["en", "uk", "pod"]
+# How many chapters each Bible book has: the site links a chapter to its reading on eku279.github.io/chapters/.
+CHAPTERS = [50, 40, 27, 36, 34, 24, 21, 4, 31, 24, 22, 25, 29, 36, 10, 13, 10, 42, 150, 31, 12, 8, 66, 52, 5, 48, 12, 14, 3, 9, 1, 4, 7, 3, 3, 3, 2, 14, 4, 28, 16, 24, 21, 28, 16, 16, 13, 6, 6, 4, 4, 5, 3, 6, 4, 3, 1, 13, 5, 5, 3, 5, 1, 1, 1, 22]
 
 # Topics a title gives away even before the video is added to a playlist.
 TITLE_TOPICS = [
@@ -156,9 +158,11 @@ def main():
     lib = {
         "updated": max(i.get("date", "")[:10] for i in items),
         "books": [[x[0], x[2]] for x in BOOKS],
+        "chapters": CHAPTERS,
         "names": NAMES,
         "authors": [[x["en"], x["uk"], x["also"]] for x in authors],
         "topics": [[x["id"], x["en"], x["uk"]] for x in topics],
+        "pages": {t: [[p.get("url_en", p["url"]), p["url"], p["en"], p["uk"]] for p in ps] for t, ps in load(TAX / "site_pages.json").items()},
         "series": [[x["id"], x["en"], x["uk"], a_index[x["author"]] if x["author"] else -1] for x in series],
         "items": out,
     }
