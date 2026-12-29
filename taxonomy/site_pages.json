@@ -60,6 +60,7 @@
   {"url": "/pytannia/", "uk": "Розмова на кухні", "en": "Kitchen Talk"}
  ],
  "gifts": [
+  {"url": "/dary/", "uk": "Твій дар для церкви", "en": "Your gift for the church"},
   {"url": "/topics/spirit/", "url_en": "/topics/spirit/en/", "uk": "Святий Дух", "en": "The Holy Spirit"}
  ],
  "warfare": [
