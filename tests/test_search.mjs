@@ -22,3 +22,7 @@ test("a verse in the second chapter of a longer passage", () => {
   assert.ok(refHit({ r: long }, refs[0]) > 0);
 });
 test("a whole letter of one chapter", () => assert.ok(found("Jude", [65, 1, 3, 3]) && found("Jude 1", [65, 1, 20, 21])));
+test("short names count before a number, and only there", () => {
+  for (const [query, place] of [["Jn 3:16", [43, 3, 16, 16]], ["Mt 5", [40, 5, 3, 3]], ["Мт. 5:3", [40, 5, 3, 3]], ["Ів 3:16", [43, 3, 16, 16]], ["1 Ів. 4:8", [62, 4, 8, 8]], ["1 Кор 13", [46, 13, 1, 1]], ["Рим. 8:28", [45, 8, 28, 28]], ["Іс 53", [23, 53, 5, 5]]]) assert.ok(found(query, place), query);
+  for (const query of ["як молитися", "як", "is", "суд", "song"]) assert.equal(parseQuery(query).refs.length, 0, query);
+});

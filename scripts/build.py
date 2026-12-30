@@ -154,12 +154,16 @@ def main():
                 out[n]["c"] = sorted(chosen[n] | shared)
                 rows[n][6] = "; ".join(topics[x]["en"] for x in out[n]["c"])
 
+    # Short names such as "Jn" and "Мт" only count in the search box, and only before a number: in titles they could be ordinary words.
+    short = {name.lower(): n for n, names in enumerate(load(TAX / "short_names.json").values(), 1) for name in names}
+
     SITE.mkdir(exist_ok=True)
     lib = {
         "updated": max(i.get("date", "")[:10] for i in items),
         "books": [[x[0], x[2]] for x in BOOKS],
         "chapters": CHAPTERS,
-        "names": NAMES,
+        "names": NAMES | short,
+        "short": list(short),
         "authors": [[x["en"], x["uk"], x["also"]] for x in authors],
         "topics": [[x["id"], x["en"], x["uk"]] for x in topics],
         "pages": {t: [[p.get("url_en", p["url"]), p["url"], p["en"], p["uk"]] for p in ps] for t, ps in load(TAX / "site_pages.json").items()},

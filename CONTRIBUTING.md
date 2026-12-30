@@ -15,6 +15,7 @@ The lists are plain text files in `taxonomy/`:
 | File | What it holds |
 |---|---|
 | `books.json` | Bible book names and the short or older forms people use |
+| `short_names.json` | Shorter forms, such as `Jn 3` and `Мт 5`, that only the search box reads, and only before a number |
 | `authors.json` | Authors, with the spellings to look for in titles |
 | `topics.json` | Topics, and the YouTube playlists that belong to each |
 | `series.json` | Books explained chapter by chapter |

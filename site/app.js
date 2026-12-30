@@ -75,7 +75,7 @@ function parseQuery(q) {
   let text = q.toLowerCase().replace(/[’ʼ`‘]/g, "'").replace(/\s+/g, " ").replace(/\b(first|1st|second|2nd|third|3rd) (?=(\p{L}+))/gu, (all, n, next) => { const d = { f: 1, 1: 1, s: 2, 2: 2, t: 3, 3: 3 }[n[0]]; return L.names[`${d} ${next}`] ? d + " " : all; }).replace(/([123])-(ше|ге|тє|е|є)(?= )/, "$1").replace(/([123]) (послання )?до /, "$1 ");
   const refs = [];
   text = text.replace(REF, (all, pre, name, ch, v, to, toVerse) => {
-    if (!ch && all.trim() !== text.trim()) return all;          // "john piper" is an author, "john" alone is the book
+    if (!ch && (all.trim() !== text.trim() || L.short?.includes(name))) return all;          // "john piper" is an author, "john" alone is the book; "jn" needs a number
     let c = +ch || 0, v1 = +v || 0, last = +to || 0;
     const book = L.names[name];
     if (L.chapters[book - 1] === 1 && !v1 && (c > 1 || last)) [c, v1] = [1, c];     // "Jude 19" is a verse; "Jude 1" is the whole letter
@@ -345,7 +345,7 @@ function start(data) {
   if ($("#q").value) state.q = $("#q").value;        // typed while the list was still loading
   $(".meanwhile")?.remove();
   drawText(); draw();
-  if (asked) toResults();
+  if (asked || narrowed() && !scrollY) toResults();        // a link to a chapter or topic opens at its list, not above the shelves
   $(".tabs").addEventListener("keydown", e => {
     const all = Object.keys(T.en.tabs), now = all.indexOf(state.tab), to = { ArrowRight: now + 1, ArrowLeft: now + all.length - 1, Home: 0, End: all.length - 1 }[e.key];
     if (to === undefined) return;
