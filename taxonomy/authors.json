@@ -156,7 +156,7 @@
   "en": "Paul Enns",
   "uk": "Пол Еннс",
   "en_match": "Paul Enns",
-  "uk_match": "Еннс",
+  "uk_match": "Енн?с",
   "also": ""
  },
  {
@@ -366,5 +366,13 @@
   "en_match": "Chrysostom",
   "uk_match": "Золотоуст",
   "also": "Іоанн Золотоуст"
+ },
+ {
+  "id": "thiessen",
+  "en": "Matthew Thiessen",
+  "uk": "Метью Тіссен",
+  "en_match": "Thiessen",
+  "uk_match": "Тіссен",
+  "also": ""
  }
 ]

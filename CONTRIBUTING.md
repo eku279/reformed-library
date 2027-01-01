@@ -19,6 +19,8 @@ The lists are plain text files in `taxonomy/`:
 | `authors.json` | Authors, with the spellings to look for in titles |
 | `topics.json` | Topics, and the YouTube playlists that belong to each |
 | `series.json` | Books explained chapter by chapter |
+| `title_topics.json` | Words in a title that put a video under a topic |
+| `videos.json` | Labels for single videos whose title doesn't say enough: topics, Bible passages (book number, chapter, first and last verse) and `"lang": "zh"` for Chinese |
 | `unsorted.json` | Playlists too small to need a topic or series |
 
 After a change, run `python -m unittest discover tests`, `python scripts/pages.py` and `node --test tests/test_search.mjs`. The build prints any playlist that isn't sorted yet.

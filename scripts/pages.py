@@ -9,11 +9,11 @@ URL = "https://eku279.github.io/reformed-library/"
 WORDS = {
     "en": dict(name="Reformed Library", h1="Browse the library", desc="Reformed videos and podcast episodes by Bible book, topic, author and book, free.",
                book="Bible books", topic="Topics", author="Authors", series="Christian books", all="All lists",
-               search="Search this list", other="Українською", kinds={0: "Videos: Reformed Explainer", 2: "Podcast: Reformed Thinking"}, on="on",
+               search="Search this list", other="Українською", kinds={0: "Videos: Reformed Explainer", 2: "Podcast: Reformed Thinking"}, on="on", zh="In Chinese",
                read="To read:", book_read="{}, chapter by chapter"),
     "uk": dict(name="Реформатська бібліотека", h1="Уся бібліотека списками", desc="Реформатські відео за книгою Біблії, темою, автором і книгою, безкоштовно.",
                book="Книги Біблії", topic="Теми", author="Автори", series="Християнські книги", all="Усі списки",
-               search="Шукати в цьому списку", other="In English", kinds={1: "Відео: Реформований пояснювач"}, on="",
+               search="Шукати в цьому списку", other="In English", kinds={1: "Відео: Реформований пояснювач"}, on="", zh="Китайською",
                read="Почитати:", book_read="{}, розділ за розділом"),
 }
 
@@ -91,7 +91,7 @@ def main():
                     if part:
                         body += f'<h2>{label} ({len(part)})</h2><ol class="items">' + "".join(
                             f'<li><div class="meta"><b class="long">{length(it, lang)}</b></div>'
-                            f'<div class="main"><a class="t" href="{html.escape(href(it))}">{html.escape(it["t"])}</a></div></li>' for it in part) + "</ol>"
+                            f'<div class="main"><a class="t" href="{html.escape(href(it))}"{zh(it)}>{html.escape(it["t"])}</a>{f'<div class="who">{w["zh"]}</div>' if it.get("l") == "zh" else ""}</div></li>' for it in part) + "</ol>"
                 body += f'<p><a href="../{"index" if lang == "en" else "uk"}.html">{w["all"]}</a></p>'
                 twin = f"browse/{other}/{kind}-{name_slug}.html" if listed[other, kind, ident] else ""
                 newest[path] = max((it["d"] for it in items if len(it.get("d") or "") == 10), default="")
@@ -111,6 +111,10 @@ def length(it, lang):
         return ("under 3 min" if lang == "en" else "до 3 хв") if it.get("k") else ""
     h, m = divmod(max(1, round(it["n"] / 60)), 60)
     return " ".join(([f"{h} {hour}"] if h else []) + ([f"{m} {minute}"] if m or not h else []))
+
+
+def zh(it):
+    return ' lang="zh"' if it.get("l") == "zh" else ""
 
 
 def href(it):

@@ -33,6 +33,9 @@
   {"url": "/topics/suffering/", "url_en": "/topics/suffering/en/", "uk": "Страждання", "en": "Suffering"},
   {"url": "/koly/", "uk": "Коли болить", "en": "When it hurts", "url_en": "/koly/en/"}
  ],
+ "grief": [
+  {"url": "/koly/", "uk": "Коли болить", "en": "When it hurts", "url_en": "/koly/en/"}
+ ],
  "prayer": [
   {"url": "/topics/prayer/", "url_en": "/topics/prayer/en/", "uk": "Молитва", "en": "Prayer"}
  ],

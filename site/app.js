@@ -5,7 +5,7 @@ const T = {
     name: "Reformed Library", title: "Reformed Library: videos and podcasts by Bible passage, topic and author",
     h1: "Find a video or podcast on any Bible passage or topic",
     searchLabel: "Search", ph: "John 3:16, prayer, Spurgeon", wipe: "Clear the search", sourceLabel: "Where to look",
-    src: ["Reformed Explainer: videos in English", "Реформований пояснювач: videos in Ukrainian", "Reformed Thinking: podcast in English"], kind: ["Video", "Video in Ukrainian", "Podcast"], short: "Short video",
+    src: ["Reformed Explainer: videos in English", "Реформований пояснювач: videos in Ukrainian", "Reformed Thinking: podcast in English"], kind: ["Video", "Video in Ukrainian", "Podcast"], short: "Short video", zh: "In Chinese",
     tabs: { bible: "Bible books", topic: "Topics", author: "Authors", series: "Christian books" },
     ot: "Old Testament", nt: "New Testament", chapters: name => `Chapters in ${name}`, whole: "All",
     startH: "New to the faith?", start: n => `Start with ${n} videos on the gospel, prayer and the Bible`,
@@ -23,7 +23,7 @@ const T = {
     name: "Реформатська бібліотека", title: "Реформатська бібліотека: відео й подкасти за уривком Біблії, темою та автором",
     h1: "Знайди відео чи подкаст на будь-який уривок Біблії чи тему",
     searchLabel: "Пошук", ph: "Івана 3:16, молитва, Сперджен", wipe: "Очистити пошук", sourceLabel: "Де шукати",
-    src: ["Reformed Explainer: відео англійською", "Реформований пояснювач: відео українською", "Reformed Thinking: подкаст англійською"], kind: ["Відео англійською", "Відео", "Подкаст англійською"], short: "Коротке відео",
+    src: ["Reformed Explainer: відео англійською", "Реформований пояснювач: відео українською", "Reformed Thinking: подкаст англійською"], kind: ["Відео англійською", "Відео", "Подкаст англійською"], short: "Коротке відео", zh: "Китайською",
     tabs: { bible: "Книги Біблії", topic: "Теми", author: "Автори", series: "Християнські книги" },
     ot: "Старий Завіт", nt: "Новий Завіт", chapters: name => `${name}: розділи`, whole: "Усі",
     startH: "Робиш перші кроки у вірі?", start: n => `Почни з ${n} відео про Євангеліє, молитву та Біблію`,
@@ -186,11 +186,11 @@ function drawItems() {
   list.replaceChildren(...hits.slice(0, view).map(all => {
     const it = all[0], many = all.length > 1;
     const names = (it.a || []).filter(a => ![...L.authors[a].slice(0, 2), ...L.authors[a][2].split(", ")].some(n => n && it.t.includes(n))).map(a => L.authors[a][li()]);
-    const main = el("div", { className: "main" }, el("a", { className: "t", href: url(it), target: "_blank", rel: "noopener", textContent: it.t, lang: it.s === 1 ? "uk" : "en" }));
-    const extra = [names.join(", ")].filter(Boolean);
+    const main = el("div", { className: "main" }, el("a", { className: "t", href: url(it), target: "_blank", rel: "noopener", textContent: it.t, lang: it.l || (it.s === 1 ? "uk" : "en") }));
+    const extra = [it.l === "zh" && t.zh, names.join(", ")].filter(Boolean);
     const onYt = !many && it.y;
     if (extra.length || onYt) {
-      const p = el("div", { className: "who" }, extra.join(""));
+      const p = el("div", { className: "who" }, extra.join(". "));
       if (onYt) p.append(extra.length ? ". " : "", el("a", { href: "https://www.youtube.com/watch?v=" + it.y, target: "_blank", rel: "noopener", textContent: t.onYt }));
       main.append(p);
     }

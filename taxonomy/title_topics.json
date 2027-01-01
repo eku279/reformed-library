@@ -8,6 +8,15 @@
   "uk": "стражда|скорбот|наших випробуван",
   "not": "Quakers|часів скорботи|тисячолітн"
  },
+ "grief": {
+  "en": "\\bgrief\\b|\\bgrieving\\b|\\bmourn(ing|ers)?\\b|\\bbereave",
+  "uk": "\\bгоря\\b|\\bпро горе\\b|: горе,|\\bрозрад|\\bскорботні\\b|\\bосиротілих\\b",
+  "not": "Divine Grief|Word Study|Glad Father"
+ },
+ "providence": {
+  "en": "\\bprovidence\\b",
+  "uk": "провидінн"
+ },
  "family": {
   "en": "\\bmarriages?\\b|\\bmarital\\b|\\bwives\\b|\\bparenting\\b|\\bparents\\b|\\bdivorce\\b|\\bsingleness\\b|\\bbroken families\\b|\\bshepherding the family\\b|\\bprotect the family\\b|\\bhis own family\\b",
   "uk": "шлюб|своїх дружин|\\bрозлучен|\\bвиховання дітей|батьківства$|неповага до батьків|пастирство сім|розбиті сім",

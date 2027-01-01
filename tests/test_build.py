@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from build import TAX, same_title, title_rules  # noqa: E402
+from build import CHAPTERS, TAX, same_title, title_rules  # noqa: E402
 
 
 class Topics(unittest.TestCase):
@@ -24,6 +24,22 @@ class Topics(unittest.TestCase):
     def test_every_rule_has_a_topic(self):
         ids = {t["id"] for t in json.loads((TAX / "topics.json").read_text(encoding="utf-8"))}
         self.assertLessEqual(set(json.loads((TAX / "title_topics.json").read_text(encoding="utf-8"))), ids)
+
+
+class ByHand(unittest.TestCase):
+    def test_labels_for_single_videos_are_real(self):
+        topics = {t["id"] for t in json.loads((TAX / "topics.json").read_text(encoding="utf-8"))}
+        for vid, row in json.loads((TAX / "videos.json").read_text(encoding="utf-8")).items():
+            self.assertRegex(vid, r"^[\w-]{11}$")
+            self.assertLessEqual(set(row), {"title", "topics", "refs", "lang"}, vid)
+            self.assertLessEqual(set(row.get("topics", [])), topics, vid)
+            for book, chapter, first, last in row.get("refs", []):
+                self.assertTrue(1 <= chapter <= CHAPTERS[book - 1] and 0 <= first <= last, vid)
+
+    def test_words_about_grief(self):
+        topics = title_rules()
+        self.assertEqual(topics("The Spiral of Grief and Faith | C. S. Lewis", "en"), ["grief"])
+        self.assertEqual(topics("Змії у священних шатах: горе Христа лицемірній релігії (Матвія 23:29–33)", "uk"), [])
 
 
 class SameTitle(unittest.TestCase):

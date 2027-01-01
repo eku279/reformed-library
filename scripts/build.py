@@ -86,6 +86,7 @@ def main():
     plain_names |= {"saint augustine": a_index["augustine"], "augustine of hippo": a_index["augustine"],
                     "святий августин": a_index["augustine"], "іоанн золотоуст": a_index["chrysostom"]}
 
+    by_hand = load(TAX / "videos.json")     # labels for single videos whose title doesn't say enough
     unsorted = {squash(n) for n in load(TAX / "unsorted.json")}
     tags = defaultdict(lambda: (set(), set(), set(), set()))     # books, authors, topics, series
     unknown = Counter()
@@ -112,22 +113,30 @@ def main():
                 s.add(pl_series[name])
 
     out, rows, by_title, together = [], [], title_rules(), same_title(items)
-    chosen = []
+    chosen, silent = [], []
     for n, it in enumerate(items):
         b, a, t, s = (set(x) for x in tags.get(it.get("yt") or it["id"], (set(),) * 4))
         refs = find_refs(it["t"]) or (find_refs(it["en"]) if it.get("en") else [])
+        mine = by_hand.get(it["id"], {})
+        refs += [r for r in mine.get("refs", []) if r not in refs]
         refs += [[n, 0, 0, 0] for n in sorted(b) if n not in {r[0] for r in refs}]
         a.update(find_authors(author_part(it["t"])))
         for topic, rx in TITLE_TOPICS:
             if rx.search(it["t"]):
                 t.add(t_index[topic])
-        t.update(t_index[topic] for topic in by_title(it["t"], it["src"]))
+        t.update(t_index[topic] for topic in [*by_title(it["t"], it["src"]), *mine.get("topics", [])])
+        if it["src"] == "uk" and it.get("short") and not refs:      # the Ukrainian Shorts are the «Коли болить» reels; their titles are only hooks
+            t.add(t_index["grief"])
         row = {"i": it["id"], "s": SOURCES.index(it["src"]), "t": it["t"].strip(), "d": it.get("date", ""), "n": it.get("sec", 0)}
         for key, val in (("r", refs), ("a", sorted(a)), ("c", sorted(t)), ("b", sorted(s))):
             if val:
                 row[key] = val
         if it.get("short"):
             row["k"] = 1
+            if not {"r", "a", "c", "b"} & row.keys():
+                silent.append(row["t"])
+        if mine.get("lang"):
+            row["l"] = mine["lang"]
         if it.get("yt"):
             row["y"] = it["yt"]
         if n in together:
@@ -139,7 +148,7 @@ def main():
         out.append(row)
         chosen.append(t)
         rows.append([
-            {"en": "English video", "uk": "Ukrainian video", "pod": "Podcast (English)"}[it["src"]], row["t"], row["d"],
+            {"en": "English video", "uk": "Ukrainian video", "pod": "Podcast (English)", "zh": "Chinese video"}[mine.get("lang", it["src"])], row["t"], row["d"],
             round(row["n"] / 60, 1) if row["n"] else "",
             "; ".join(BOOKS[r[0] - 1][0] + (f" {r[1]}" if r[1] else "") + verses(r) for r in refs),
             "; ".join(authors[x]["en"] for x in sorted(a)), "; ".join(topics[x]["en"] for x in sorted(t)),
@@ -181,6 +190,8 @@ def main():
           "| topic:", sum("c" in o for o in out), "| none of these:", sum(not ({"r", "a", "c", "b"} & o.keys()) for o in out))
     if unknown:
         print("::notice::Playlists not sorted yet (add them in taxonomy/):", "; ".join(unknown))
+    if silent:
+        print("::notice::Shorts without a label yet (add them in taxonomy/videos.json):", "; ".join(silent))
     return lib
 
 
