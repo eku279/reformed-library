@@ -5,7 +5,7 @@ import re
 import build
 
 SITE = build.SITE
-URL = "https://eku279.github.io/reformed-library/"
+URL = "https://edisonwu.org/reformed-library/"
 WORDS = {
     "en": dict(name="Reformed Library", h1="Browse the library", desc="Reformed videos and podcast episodes by Bible book, topic, author and book, free.",
                book="Bible books", topic="Topics", author="Authors", series="Christian books", all="All lists",
@@ -42,7 +42,7 @@ def page(lang, title, desc, body, path, other):
 
 
 def to_read(lib, lang, kind, ident, names):
-    """Links to the pages of eku279.github.io about this Bible book or topic (topics: taxonomy/site_pages.json)."""
+    """Links to the pages of edisonwu.org about this Bible book or topic (topics: taxonomy/site_pages.json)."""
     li = ("en", "uk").index(lang)
     if kind == "book":
         links = [(f"/chapters/{slug(names[0])}-1/{'en/' if lang == 'en' else ''}", WORDS[lang]["book_read"].format(names[li]))]

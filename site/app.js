@@ -17,7 +17,7 @@ const T = {
     load: "Loading the library", fail: "The list didn't load. Check your connection and reload the page.", plain: "Until then, you can open the plain lists", plainAt: "browse/index.html",
     aboutH: "About this library", about1: "This library lists every video on Reformed Explainer and Реформований пояснювач and every episode of the Reformed Thinking podcast. Some of the videos are unlisted, so you will only find them here. It checks for new ones every day.",
     about2: "The videos and episodes are made with AI tools from Scripture, commentaries and Christian books. Use them with an open Bible and alongside your church.",
-    linksH: "Links", links: [["Reformed Explainer on YouTube", "https://www.youtube.com/@reformedexplainer"], ["Реформований пояснювач on YouTube", "https://www.youtube.com/channel/UCKXaV8ULzpeEzRIT9ZKHymg"], ["Reformed Thinking on Spotify", "https://open.spotify.com/show/49UYop2J7Fdy6mzrbVuedX"], ["Plain lists by book, topic and author", "browse/index.html"], ["Download the whole list (spreadsheet)", "library.csv"], ["All my free pages", "https://eku279.github.io/#en"], ["Report a wrong link or label", REPO + "/issues/new"], ["Source code", REPO]],
+    linksH: "Links", links: [["Reformed Explainer on YouTube", "https://www.youtube.com/@reformedexplainer"], ["Реформований пояснювач on YouTube", "https://www.youtube.com/channel/UCKXaV8ULzpeEzRIT9ZKHymg"], ["Reformed Thinking on Spotify", "https://open.spotify.com/show/49UYop2J7Fdy6mzrbVuedX"], ["Plain lists by book, topic and author", "browse/index.html"], ["Download the whole list (spreadsheet)", "library.csv"], ["All my free pages", "https://edisonwu.org/#en"], ["Report a wrong link or label", REPO + "/issues/new"], ["Source code", REPO]],
   },
   uk: {
     name: "Реформатська бібліотека", title: "Реформатська бібліотека: відео й подкасти за уривком Біблії, темою та автором",
@@ -35,7 +35,7 @@ const T = {
     load: "Бібліотека завантажується", fail: "Список не завантажився. Перевір з'єднання й онови сторінку.", plain: "А поки що можна відкрити прості списки", plainAt: "browse/uk.html",
     aboutH: "Про бібліотеку", about1: "Тут зібрано всі відео каналів Reformed Explainer і «Реформований пояснювач» та всі випуски подкасту Reformed Thinking. Частина відео доступна лише за посиланням, тому на самих каналах їх не видно. Нові додаються щодня.",
     about2: "Відео й випуски створено за допомогою ШІ на основі Писання, коментарів і християнських книг. Дивись і слухай їх із відкритою Біблією та разом зі своєю церквою.",
-    linksH: "Посилання", links: [["«Реформований пояснювач» на YouTube", "https://www.youtube.com/channel/UCKXaV8ULzpeEzRIT9ZKHymg"], ["Reformed Explainer на YouTube", "https://www.youtube.com/@reformedexplainer"], ["Reformed Thinking у Spotify", "https://open.spotify.com/show/49UYop2J7Fdy6mzrbVuedX"], ["Прості списки за книгами, темами й авторами", "browse/uk.html"], ["Завантажити весь список (таблиця)", "library.csv"], ["Катехизиси українською", "https://eku279.github.io/catechism/"], ["Усі безкоштовні сторінки", "https://eku279.github.io/"], ["Повідомити про помилку", REPO + "/issues/new"], ["Код проєкту", REPO]],
+    linksH: "Посилання", links: [["«Реформований пояснювач» на YouTube", "https://www.youtube.com/channel/UCKXaV8ULzpeEzRIT9ZKHymg"], ["Reformed Explainer на YouTube", "https://www.youtube.com/@reformedexplainer"], ["Reformed Thinking у Spotify", "https://open.spotify.com/show/49UYop2J7Fdy6mzrbVuedX"], ["Прості списки за книгами, темами й авторами", "browse/uk.html"], ["Завантажити весь список (таблиця)", "library.csv"], ["Катехизиси українською", "https://edisonwu.org/catechism/"], ["Усі безкоштовні сторінки", "https://edisonwu.org/"], ["Повідомити про помилку", REPO + "/issues/new"], ["Код проєкту", REPO]],
   },
 };
 function plural(n, one, few, many) {
@@ -287,7 +287,7 @@ function drawChosen() {
   $(".chosen").replaceChildren(...chips);
   $(".chosen").hidden = !chips.length;
 }
-// Pages on eku279.github.io about the chosen chapter or topic (topics: taxonomy/site_pages.json).
+// Pages on edisonwu.org about the chosen chapter or topic (topics: taxonomy/site_pages.json).
 function drawRead() {
   const t = T[lang], typed = state.book ? [] : parseQuery(state.q).refs, links = [];
   const [book, ch] = state.book ? [state.book, state.ch] : typed.length === 1 ? typed[0] : [0, 0];

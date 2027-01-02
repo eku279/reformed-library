@@ -1,6 +1,6 @@
 # Reformed Library · Реформатська бібліотека
 
-A free, searchable index of everything on three channels. It belongs to [eku279.github.io](https://eku279.github.io/), a site of free Bible lessons, daily readings and practical help in Ukrainian and English ([code](https://github.com/eku279/eku279.github.io)):
+A free, searchable index of everything on three channels. It belongs to [edisonwu.org](https://edisonwu.org/), a site of free Bible lessons, daily readings and practical help in Ukrainian and English ([code](https://github.com/eku279/eku279.github.io)):
 
 | Source | Language | Items on 26 Dec 2026 |
 |---|---|---|
@@ -8,7 +8,7 @@ A free, searchable index of everything on three channels. It belongs to [eku279.
 | [Реформований пояснювач](https://www.youtube.com/channel/UCKXaV8ULzpeEzRIT9ZKHymg) (YouTube) | Ukrainian | 2,671 |
 | [Reformed Thinking](https://open.spotify.com/show/49UYop2J7Fdy6mzrbVuedX) (podcast) | English | 4,587 |
 
-**Open it: https://eku279.github.io/reformed-library/**
+**Open it: https://edisonwu.org/reformed-library/**
 
 You can search by Bible passage (`John 3:16` or `Івана 3:16`), word, author or topic, or pick a Bible book from the shelf. The page works in English and Ukrainian, and it needs no account.
 
@@ -22,15 +22,15 @@ The videos and episodes are made with AI tools from Scripture, commentaries and 
 
 Anything you pick on the page is kept in its address, so you can copy the address and share it:
 
-- John 3 in Ukrainian: `https://eku279.github.io/reformed-library/#lang=uk&book=43&ch=3`
-- Prayer: `https://eku279.github.io/reformed-library/#lang=en&topic=prayer`
-- A search for "grief": `https://eku279.github.io/reformed-library/#lang=en&q=grief`
+- John 3 in Ukrainian: `https://edisonwu.org/reformed-library/#lang=uk&book=43&ch=3`
+- Prayer: `https://edisonwu.org/reformed-library/#lang=en&topic=prayer`
+- A search for "grief": `https://edisonwu.org/reformed-library/#lang=en&q=grief`
 
 `book` is the number of the Bible book from 1 (Genesis) to 66 (Revelation).
 
 ## Use the data
 
-The whole list is one file you can open in a spreadsheet: [library.csv](https://eku279.github.io/reformed-library/library.csv). The same data for programs is [library.json](https://eku279.github.io/reformed-library/library.json).
+The whole list is one file you can open in a spreadsheet: [library.csv](https://edisonwu.org/reformed-library/library.csv). The same data for programs is [library.json](https://edisonwu.org/reformed-library/library.json).
 
 ## How it works
 
